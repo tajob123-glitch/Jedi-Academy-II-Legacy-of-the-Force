@@ -737,7 +737,7 @@ enum MetalAssetLibrary {
         }
         if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
             let folder = documents.appendingPathComponent("Characters", isDirectory: true)
-            for ext in ["usdz", "usd"] {
+            for ext in ["usdz", "usd", "obj"] {
                 let candidate = folder.appendingPathComponent(resource).appendingPathExtension(ext)
                 if FileManager.default.fileExists(atPath: candidate.path) { candidates.append(candidate) }
             }
@@ -761,7 +761,7 @@ enum MetalAssetLibrary {
 
         var errorDescription: String? {
             switch self {
-            case .missingResource(let name): return "Missing converted character asset: \(name).usdz or \(name).usd in the app bundle or Documents/Characters."
+            case .missingResource(let name): return "Missing converted character asset: \(name).usdz, \(name).usd, or \(name).obj in the app bundle or Documents/Characters."
             case .noMeshes(let name): return "USD asset contains no mesh objects: \(name)"
             }
         }
