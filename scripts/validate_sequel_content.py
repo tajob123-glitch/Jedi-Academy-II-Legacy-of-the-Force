@@ -10,8 +10,21 @@ DEFAULT_MANIFESTS = sorted((ROOT / "sequel" / "missions").glob("*.json"))
 REQUIRED_ENEMY_STATES = {"idle", "alert", "approach", "attack", "recover", "stagger", "defeated"}
 
 def parse_entities(text: str):
-    return [dict(re.findall(r'"([^"]+)"\s+"([^"]*)"', block))
-            for block in re.findall(r'\{([^{}]*)\}', text, re.S)]
+    blocks = []
+    depth = 0
+    start = None
+    for index, char in enumerate(text):
+        if char == "{":
+            if depth == 0:
+                start = index + 1
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0 and start is not None:
+                blocks.append(text[start:index])
+                start = None
+    return [dict(re.findall(r'"([^"]+)"\\s+"([^"]*)"', block))
+            for block in blocks]
 
 def validate(path: Path) -> list[str]:
     errors = []
