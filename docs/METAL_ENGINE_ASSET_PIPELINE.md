@@ -31,3 +31,9 @@ Do not flatten rigged characters into static geometry. Keep skeletons and animat
 ## Runtime readiness
 
 A Metal renderer compiling is not a playable game. The first playable build is not complete until a real rigged character is visible and animated, movement and combat interact with a real enemy, the mission can be completed, and the app has been installed and tested on a physical iPhone.
+
+## Rigged-character runtime implementation
+
+The native renderer now has a dedicated GPU vertex entry point, `skinned_vertex_main`, for four-weight linear-blend skinning. Its vertex contract is position, colour, four 16-bit joint indices and four float weights; its uniform contract carries a 96-matrix joint palette and the active joint count. Vertices with no valid influences fall back to their bind-pose position.
+
+This is the rendering foundation only: it is not yet wired into a character draw call, and it does not load or play animation clips. The current repository contains no GLB, USDZ, FBX or other character model files, so there is no rigged Jedi asset to display yet. The next character-runtime steps are to import a real skinned mesh and inverse-bind data, sample its animation channels into the joint palette, then switch the player and guard draw calls to this pipeline. The procedural humanoid silhouettes are temporary placeholders and must be removed when those two character assets are integrated.
