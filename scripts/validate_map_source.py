@@ -35,12 +35,12 @@ if not entities:
 worlds = [e for e in entities if re.search(r'"classname"\s+"worldspawn"', e)]
 starts = [e for e in entities if re.search(r'"classname"\s+"info_player_start"', e)]
 guards = [e for e in entities if re.search(r'"classname"\s+"NPC_spawner"', e)]
-if len(worlds) != 1 or len(starts) != 1 or len(guards) != 1:
-    raise SystemExit("Expected exactly one worldspawn, player start, and NPC spawner")
+if len(worlds) != 1 or len(starts) != 1 or len(guards) < 3:
+    raise SystemExit("Expected one worldspawn, one player start, and at least three encounter spawners")
 
 world_brushes = top_level_blocks(worlds[0][1:-1])
-if not world_brushes:
-    raise SystemExit("Worldspawn has no brushes")
+if len(world_brushes) < 30:
+    raise SystemExit(f"Mission layout is too small: {len(world_brushes)} world brushes; expected at least 30")
 plane_pattern = re.compile(
     r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
     r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
@@ -53,5 +53,5 @@ for index, brush in enumerate(world_brushes, 1):
 
 print(
     f"Map structure OK: {len(world_brushes)} world brushes, "
-    f"{len(starts)} player start, {len(guards)} NPC spawner."
+    f"{len(starts)} player start, {len(guards)} NPC spawners."
 )
