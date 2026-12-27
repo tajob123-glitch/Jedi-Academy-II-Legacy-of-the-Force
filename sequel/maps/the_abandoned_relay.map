@@ -466,3 +466,21 @@
 "targetname" "relay_exit"
 "origin" "1920 768 48"
 }
+{
+"classname" "target_relay"
+"targetname" "relay_intro_print"
+"target" "relay_security_wave_1"
+"origin" "160 768 160"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_control_print"
+"target" "relay_security_wave_2"
+"origin" "1440 768 160"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_shutdown_print"
+"target" "relay_commander"
+"origin" "1664 768 160"
+}
