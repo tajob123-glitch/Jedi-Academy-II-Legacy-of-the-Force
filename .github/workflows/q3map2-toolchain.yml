@@ -1,0 +1,46 @@
+name: Q3Map2 compiler toolchain
+
+on:
+  push:
+    branches: [openjk-mobile]
+    paths:
+      - ".github/workflows/q3map2-toolchain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-q3map2:
+    name: Build Jedi Academy map compiler
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install compiler dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ git libglib2.0-dev libjpeg-dev libpng-dev libxml2-dev zlib1g-dev libwebp-dev
+      - name: Check out pinned Q3Map2 source
+        uses: actions/checkout@v4
+        with:
+          repository: Elzair/q3map2
+          ref: 6cd7ce2f43a53f1c5793d58c8e1164fc3f886bc8
+          path: q3map2
+          fetch-depth: 0
+      - name: Configure Q3Map2
+        run: cmake -S q3map2 -B q3map2-build -DCMAKE_BUILD_TYPE=Release
+      - name: Build map compiler
+        run: cmake --build q3map2-build --target q3map2 --parallel 2
+      - name: Verify compiler and Jedi Academy profile
+        run: |
+          test -x q3map2-build/q3map2
+          q3map2-build/q3map2 -help > q3map2-help.txt 2>&1
+          grep -qi "Jedi Academy" q3map2-help.txt
+          grep -q -- "-game" q3map2-help.txt
+      - name: Upload compiler and help output
+        uses: actions/upload-artifact@v4
+        with:
+          name: q3map2-linux-toolchain
+          path: |
+            q3map2-build/q3map2
+            q3map2-help.txt
+          retention-days: 14
