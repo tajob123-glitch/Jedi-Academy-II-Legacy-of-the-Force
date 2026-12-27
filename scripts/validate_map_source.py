@@ -7,6 +7,7 @@ import sys
 path = Path(sys.argv[1] if len(sys.argv) > 1 else "sequel/maps/the_abandoned_relay.map")
 source = path.read_text(encoding="utf-8")
 
+
 def top_level_blocks(text):
     blocks = []
     depth = 0
@@ -27,26 +28,30 @@ def top_level_blocks(text):
         raise SystemExit("Unbalanced braces")
     return blocks
 
+
 entities = top_level_blocks(source)
 if not entities:
     raise SystemExit("No map entities found")
 worlds = [e for e in entities if re.search(r'"classname"\s+"worldspawn"', e)]
 starts = [e for e in entities if re.search(r'"classname"\s+"info_player_start"', e)]
 guards = [e for e in entities if re.search(r'"classname"\s+"NPC_spawner"', e)]
-if len(worlds) != 1 or not starts or not guards:
-    raise SystemExit("Expected one worldspawn, player start, and NPC spawner")
+if len(worlds) != 1 or len(starts) != 1 or len(guards) != 1:
+    raise SystemExit("Expected exactly one worldspawn, player start, and NPC spawner")
 
-world_blocks = top_level_blocks(worlds[0][1:-1])
-brushes = world_blocks[1:]
-if not brushes:
+world_brushes = top_level_blocks(worlds[0][1:-1])
+if not world_brushes:
     raise SystemExit("Worldspawn has no brushes")
 plane_pattern = re.compile(
     r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
     r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
     r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)'
 )
-for index, brush in enumerate(brushes, 1):
+for index, brush in enumerate(world_brushes, 1):
     planes = plane_pattern.findall(brush)
     if len(planes) != 6:
         raise SystemExit(f"Brush {index} has {len(planes)} planes; expected 6")
-print(f"Map structure OK: {len(brushes)} world brushes, {len(starts)} player start, {len(guards)} NPC spawner.")
+
+print(
+    f"Map structure OK: {len(world_brushes)} world brushes, "
+    f"{len(starts)} player start, {len(guards)} NPC spawner."
+)
