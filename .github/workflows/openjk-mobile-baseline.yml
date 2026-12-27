@@ -15,7 +15,9 @@ permissions:
 jobs:
   ios-single-player:
     name: Build OpenJK single-player iOS app
-    runs-on: macos-26
+    # Use a broadly available macOS hosted-runner label. Xcode is selected
+    # explicitly below so the runner image and toolchain version are separate.
+    runs-on: macos-15
     steps:
       - name: Check out project and pinned iOS engine
         uses: actions/checkout@v4
