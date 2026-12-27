@@ -23,7 +23,7 @@ def parse_entities(text: str):
             if depth == 0 and start is not None:
                 blocks.append(text[start:index])
                 start = None
-    return [dict(re.findall(r'"([^"]+)"\\s+"([^"]*)"', block))
+    return [dict(re.findall(r'"([^"]+)"\s+"([^"]*)"', block))
             for block in blocks]
 
 def validate(path: Path) -> list[str]:
