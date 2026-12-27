@@ -52,3 +52,30 @@ Then introduce the iOS platform layer behind those boundaries.
 ## Validation status
 
 This is a source inspection, not a successful build. No executable has been produced or run as part of this audit.
+
+## Follow-up platform-boundary inspection
+
+The following source files were inspected directly on `Development`:
+
+| Area | Files | Finding |
+|---|---|---|
+| macOS-era platform entry/lifecycle | `code/mac/mac_main.c` | Contains the legacy platform startup path and input/network initialization. It is not an iOS application entry point. |
+| macOS-era graphics | `code/mac/mac_glimp.c` | Uses Apple AGL APIs (`aglGetError`, AGL pixel-format/context setup). AGL is not the iOS graphics API and cannot be reused as an iPhone renderer. |
+| macOS-era input | `code/mac/mac_input.c` | Separate legacy input implementation; it is not UIKit/GameController integration. |
+| macOS-era audio | `code/mac/mac_snddma.c` | Uses legacy Mac sound structures; this is not an AVAudioSession backend. |
+| Windows startup | `code/win32/win_main.cpp` | Has a Win32 `WinMain` entry point and platform initialization. |
+| Windows graphics | `code/win32/win_glimp.cpp` | Creates a WGL/OpenGL context using Win32 window/device-context APIs. |
+| Renderer interface | `code/renderer/qgl.h`, `code/renderer/tr_init.cpp` | Renderer is built around legacy desktop OpenGL entry points and extension loading. |
+| Gameplay input | `code/client/cl_input.cpp` | Existing gameplay input is part of the legacy client input system; it still needs a deliberate touch/controller mapping layer. |
+
+### Porting consequence
+
+The existing Mac directory is useful as historical reference for platform separation, but it is not a shortcut to iOS. The AGL graphics path, legacy Mac input/audio services, Win32 WGL path, and desktop OpenGL renderer all require replacement or adaptation for a supported iPhone target. A Metal-capable renderer path must be proven before treating the engine as viable on current iOS devices.
+
+### What the first CI run proves
+
+The GitHub Actions workflow completed successfully on 2026-12-27. It checked that expected source/documentation files exist and that the audit script runs. It did **not** compile the C/C++ engine, link an executable, launch a game, test assets, or test an iPhone build. This is a repository sanity check only.
+
+### Recommended next engineering gate
+
+Before touching renderer/gameplay code, establish a supported Linux build of the existing client or a maintained OpenJK-based build path. Record exact compiler versions, dependencies, build commands, and any source patches. If the current fork cannot be built reproducibly, decide whether to port this source directly or rebase selected changes onto a maintained OpenJK codebase. Keep that decision evidence-based and preserve the current fork as the reference.
