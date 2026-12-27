@@ -332,6 +332,7 @@
 "classname" "NPC_spawner"
 "origin" "960 768 40"
 "NPC_type" "human_merc"
+"NPC_target" "relay_wave1_counter"
 "count" "2"
 "wait" "0.5"
 "targetname" "relay_security_wave_1"
@@ -475,7 +476,6 @@
 {
 "classname" "target_relay"
 "targetname" "relay_control_print"
-"target" "relay_security_wave_2"
 "origin" "1440 768 160"
 }
 {
@@ -483,4 +483,25 @@
 "targetname" "relay_shutdown_print"
 "target" "relay_commander"
 "origin" "1664 768 160"
+
+{
+"classname" "target_counter"
+"targetname" "relay_wave1_counter"
+"target" "relay_wave1_cleared"
+"count" "2"
+"origin" "960 768 160"
+}
+{
+"classname" "target_print"
+"targetname" "relay_wave1_cleared"
+"message" "CHECKPOINT CLEARED: Security team eliminated. Reborn reinforcements incoming."
+"origin" "960 768 128"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_wave1_cleared"
+"target" "relay_security_wave_2"
+"origin" "960 768 192"
+}
+
 }
