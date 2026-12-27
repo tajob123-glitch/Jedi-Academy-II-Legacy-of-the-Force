@@ -41,8 +41,9 @@ triggers = [e for e in entities if '"classname" "trigger_once"' in e]
 prints = [e for e in entities if '"classname" "target_print"' in e]
 markers = [e for e in entities if '"classname" "target_position"' in e]
 buttons = [e for e in entities if '"classname" "func_button"' in e]
-if len(triggers) < 3 or len(prints) < 4 or len(markers) < 3 or len(buttons) != 1:
-    raise SystemExit("Expected three objective triggers, four mission messages, three markers and one usable relay button")
+relays = [e for e in entities if '"classname" "target_relay"' in e]
+if len(triggers) < 3 or len(prints) < 4 or len(markers) < 3 or len(buttons) != 1 or len(relays) < 3:
+    raise SystemExit("Expected three objective triggers, four mission messages, three markers, one usable relay button and three encounter relays")
 
 world_brushes = top_level_blocks(worlds[0][1:-1])
 if len(world_brushes) < 30:
@@ -59,5 +60,5 @@ for index, brush in enumerate(world_brushes, 1):
 
 print(
     f"Map structure OK: {len(world_brushes)} world brushes, "
-    f"{len(starts)} player start, {len(guards)} NPC spawners, {len(triggers)} objective triggers, {len(prints)} messages, {len(markers)} markers, and {len(buttons)} relay button."
+    f"{len(starts)} player start, {len(guards)} NPC spawners, {len(triggers)} objective triggers, {len(prints)} messages, {len(markers)} markers, {len(relays)} encounter relays, and {len(buttons)} relay button."
 )
