@@ -727,10 +727,10 @@ struct CharacterAnimationController {
 /// intended for environment modules and props.
 enum MetalAssetLibrary {
     /// Loads converted USD/USDZ character meshes from the app bundle or Documents/Characters.
-    /// Native Jedi Academy PK3/GLM files require conversion before Model I/O can read them.
+    /// Native Jedi Academy PK3/GLM files require conversion before Model I/O can read them. OBJ is supported as a static-mesh fallback.
     static func loadCharacterMeshes(named resource: String, device: MTLDevice) throws -> [MTKMesh] {
         var candidates: [URL] = []
-        for ext in ["usdz", "usd"] {
+        for ext in ["usdz", "usd", "obj"] {
             if let bundled = Bundle.main.url(forResource: resource, withExtension: ext) {
                 candidates.append(bundled)
             }
