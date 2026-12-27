@@ -12,10 +12,14 @@ This mission is authored for the Jedi Academy single-player entity system, not t
 ## Map event chain
 
 1. The entry `trigger_once` sends the briefing message and activates the first named NPC spawner through a `target_relay`.
-2. The control-sector `trigger_once` sends the next objective message and activates the second named NPC spawner.
-3. The relay shutdown `func_button` sends the shutdown message and activates the Reborn commander spawner.
-4. The exit `trigger_once` displays the mission-complete message.
-5. `target_position` entities provide named mission markers; the mission JSON records the higher-level objective and checkpoint data.
+2. Each NPC spawned by the first wave receives its `NPC_target` death target from the spawner. The original `NPC_Spawn_Do` code copies that value to the spawned NPC's `target`, and the original combat death path calls `G_UseTargets`. Both deaths therefore increment the `target_counter`.
+3. When the counter reaches zero, it activates the second named NPC spawner through the `relay_wave1_cleared` target chain.
+4. The control-sector `trigger_once` displays the control-room message; it does not itself activate the second wave.
+5. The relay shutdown `func_button` sends the shutdown message and activates the Reborn commander spawner.
+6. The exit `trigger_once` displays the mission-complete message.
+7. `target_position` entities provide named mission markers; the mission JSON records the higher-level objective and checkpoint data.
+
+The wave-one death counter is wired using native Jedi Academy entity behaviour, but it still needs an in-game test with the actual NPC assets. The map compile and source validators do not prove that the encounter plays correctly.
 
 ## Important integration boundary
 
