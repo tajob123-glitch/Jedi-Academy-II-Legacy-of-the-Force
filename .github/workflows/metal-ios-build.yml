@@ -1,7 +1,7 @@
 name: Metal iOS build
 on:
   push:
-    branches: [metal-engine, character-model-rendering]
+    branches: [metal-engine, character-model-rendering, cade-character-integration]
     paths:
       - 'MetalEngine/**'
       - 'LegacyMetal.xcodeproj/**'
@@ -23,6 +23,20 @@ jobs:
       - name: Verify shared scheme
         run: xcodebuild -list -project LegacyMetal.xcodeproj
       - name: Build iOS simulator app
-        run: xcodebuild -project LegacyMetal.xcodeproj -scheme LegacyMetal -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project LegacyMetal.xcodeproj -scheme LegacyMetal -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
       - name: Build unsigned iOS device app
-        run: xcodebuild -project LegacyMetal.xcodeproj -scheme LegacyMetal -sdk iphoneos -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project LegacyMetal.xcodeproj -scheme LegacyMetal -sdk iphoneos -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Package build outputs
+        if: success()
+        run: |
+          mkdir -p build/package
+          ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Release-iphoneos/LegacyMetal.app build/package/LegacyMetal-unsigned-iphoneos.zip
+          ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Debug-iphonesimulator/LegacyMetal.app build/package/LegacyMetal-simulator.zip
+      - name: Upload iOS build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LegacyMetal-iOS-builds
+          path: build/package/*.zip
+          if-no-files-found: error
+          retention-days: 14

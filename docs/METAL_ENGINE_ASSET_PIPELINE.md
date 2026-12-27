@@ -10,7 +10,7 @@ The OpenJK branch remains the reference for mission structure, encounter design,
 
 ## Native asset formats
 
-The first native asset path targets USDZ/USD and OBJ through Apple's Model I/O framework. GLB assets should be converted to USDZ during the asset preparation step, preserving PBR textures, mesh hierarchy, skeletons, and animation clips. The renderer must support:
+The iOS import picker accepts GLB/GLTF, USDZ/USD, OBJ, DAE, STL and PLY. GLB/GLTF assets are loaded through GLTFKit2 and converted to a SceneKit scene so the source skeleton and animation clips can be evaluated. Cade currently renders in a transparent SceneKit overlay above the Metal world; it is an interim integration and does not yet share Metal depth or world-space occlusion. USD/USDZ/OBJ-style static assets continue through the Model I/O position-only Metal path. The renderer must support:
 - indexed meshes and multiple submeshes;
 - vertex positions, normals, tangents, UVs and skin weights;
 - physically based base-colour, metallic, roughness and normal textures;
@@ -50,4 +50,14 @@ For a character from a user's own Jedi Academy installation:
 3. Convert the model in a desktop asset tool that understands Jedi Academy Ghoul2/GLM. Export a static USDZ first for an initial in-engine appearance check. Preserve the original rig and animation data separately; a static USDZ is not a substitute for the animated source.
 4. Place the converted character.usdz in the app's Documents/Characters directory. The Metal asset library can load a USD/USDZ character by name from that folder or the app bundle.
 
-The first static character-rendering path now scans Documents/Characters for the newest USD/USDZ/OBJ file, converts its position stream to a Metal mesh, scales it to a standard 1.8 m height, and draws it at the player transform. While that model is loaded, the procedural player silhouette is suppressed; the enemy remains procedural. This first pass uses a flat material tint and does not yet load PBR textures, preserve the source skeleton in the draw call, or play animation clips. The existing GPU skinning shader and CPU pose controller remain foundations only. The next steps are material/texture binding, a real rigged asset conversion, skinning-pipeline integration, and animation-state mapping. Native PK3/GLM import is still unsupported.
+The first static character-rendering path scans Documents/Characters for the newest recognized model file, attempts to decode it with Model I/O, converts its position stream to a Metal mesh, scales it to a standard 1.8 m height, and draws it at the player transform. While that model is loaded, the procedural player silhouette is suppressed; the enemy remains procedural. This first pass uses a flat material tint and does not yet load PBR textures, preserve the source skeleton in the draw call, or play animation clips. The existing GPU skinning shader and CPU pose controller remain foundations only. The next steps are material/texture binding, a real rigged asset conversion, skinning-pipeline integration, and animation-state mapping. Native PK3/GLM import is still unsupported.
+
+
+## Cade Katarn supplied character
+
+The supplied `export-meshy-ai-2026-12-27-5f3c80-pack.glb` was inspected locally: it is glTF 2.0 binary with one mesh, one skin, 26 nodes and 31 named animation clips. The clips include Idle, Walk, Jog, Sprint, Crouch, Crouch walk, Forward roll, Jump takeoff, Jump airborne, Ninja jump landing, Death, Spell charge, Sword combo A/B/C, Sword dash, Sword full combo, Sword lunge, Sword ready and Sword slash. The source credit requested by its creator is: `Rigged and animated with Marrow by bxzex (marrowrig.com)`. The binary asset is intentionally not committed to this repository; import it locally through the app. Next implementation work must validate that all 31 clips, the skin and the mesh survive import, then map them to gameplay states and wire the GPU skinning pipeline. Until that is complete, Cade is not yet animated in-game.
+
+
+## GLB animated character runtime
+
+The current Cade integration uses the GLTFKit2 Swift package to decode glTF 2.0 and its SceneKit bridge to evaluate the imported skin and clips. A transparent SCNView is layered over the Metal gameplay surface. It maps the joystick to Idle/Walk/Jog/Sprint and action pulses to Jump Takeoff, Sword Combo A, Spell Charge and Forward Roll. This bridge is intended to prove the supplied animation set in the running game; the next production renderer task is unified world-space rendering with correct depth and character transforms.

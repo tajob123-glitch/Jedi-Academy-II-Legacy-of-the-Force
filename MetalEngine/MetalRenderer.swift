@@ -73,6 +73,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var lastReportedStatus = ""
     private var lastStatusReportTime = 0.0
     var onStatusUpdate: ((String, Float, Float, Float, Float, Float) -> Void)?
+    var onCharacterTransform: ((SIMD3<Float>, Float, Float) -> Void)?
+    private var lastCharacterTransformReportTime: CFTimeInterval = 0
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -368,6 +370,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
               let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
 
         updateSimulation()
+        let transformNow = CACurrentMediaTime()
+        if transformNow - lastCharacterTransformReportTime >= 1.0 / 30.0 {
+            lastCharacterTransformReportTime = transformNow
+            onCharacterTransform?(playerPosition, yaw, pitch)
+        }
         let aspect = Float(view.drawableSize.width / max(view.drawableSize.height, 1))
         let projection = Self.perspective(fov: 62 * .pi / 180, aspect: aspect, near: 0.1, far: 180)
         let target = playerPosition + SIMD3<Float>(0, 2.1, 0)
@@ -384,7 +391,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if !importedPlayerMeshes.isEmpty {
             drawImportedPlayer(encoder: encoder, viewProjection: uniforms.viewProjection)
         }
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted, includePlayer: importedPlayerMeshes.isEmpty)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted, includePlayer: false)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -487,7 +494,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             options: [.skipsHiddenFiles]
         ) else { return }
 
-        let supported = files.filter { ["usdz", "usd", "obj"].contains($0.pathExtension.lowercased()) }
+        let supported = files.filter { ["usdz", "usd", "obj", "dae", "stl", "ply"].contains($0.pathExtension.lowercased()) }
         let newest = supported.max {
             let first = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             let second = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
