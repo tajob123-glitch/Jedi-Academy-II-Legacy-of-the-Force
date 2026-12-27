@@ -27,7 +27,7 @@ jobs:
           path: q3map2
           fetch-depth: 0
       - name: Configure Q3Map2
-        run: cmake -S q3map2 -B q3map2-build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S q3map2 -B q3map2-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-fcommon
       - name: Build map compiler
         run: cmake --build q3map2-build --target q3map2 --parallel 2
       - name: Verify compiler and Jedi Academy profile
