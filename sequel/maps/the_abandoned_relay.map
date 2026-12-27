@@ -438,6 +438,7 @@
 }
 {
 "classname" "func_button"
+"targetname" "relay_control_terminal"
 "target" "relay_shutdown_print"
 "speed" "80"
 "wait" "1"
@@ -449,4 +450,19 @@
  ( 1600 736 64 ) ( 1600 800 64 ) ( 1680 800 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
  ( 1600 736 104 ) ( 1680 736 104 ) ( 1680 800 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
+}
+{
+"classname" "target_position"
+"targetname" "relay_entry"
+"origin" "160 768 48"
+}
+{
+"classname" "target_position"
+"targetname" "relay_control_room"
+"origin" "1440 768 48"
+}
+{
+"classname" "target_position"
+"targetname" "relay_exit"
+"origin" "1920 768 48"
 }
