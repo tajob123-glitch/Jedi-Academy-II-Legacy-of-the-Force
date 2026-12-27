@@ -17,7 +17,7 @@ The entity spawn table in `code/game/g_spawn.cpp` registers:
 | Timed event routing | `target_delay` | Registered target entity |
 | Mission/map transition | `target_level_change` | Registered map transition target |
 | Save checkpoint candidate | `target_autosave` | Registered autosave target |
-| Spawn an enemy from a spawn definition | `NPC_spawner` | Registered NPC spawner; implementation inspected in `code/game/NPC_spawn.cpp` |
+| Spawn an enemy from a spawn definition | `NPC_spawner` | Registered generic NPC spawner; accepts the `NPC_type` spawn field, implemented in `code/game/NPC_spawn.cpp` |
 | Named built-in enemy archetypes | `NPC_Stormtrooper`, `NPC_Human_Merc`, `NPC_Jedi` | Registered NPC spawn classes |
 
 These names are taken from the engine's spawn table, not inferred from the mission JSON.
@@ -28,16 +28,18 @@ These names are taken from the engine's spawn table, not inferred from the missi
 - `target_level_change` requires a map name. Its implementation raises a game error if the map name is absent. It is a map-transition mechanism, not a generic “mission complete” flag.
 - `target_autosave` is registered in the spawn table, but its full behaviour and safe use for this mission still need to be inspected before relying on it.
 - The `NPC_spawner` implementation in `code/game/NPC_spawn.cpp` was inspected. It defaults `count` to 1; `wait` defaults to 500 ms (a supplied value is converted from seconds to milliseconds); `delay` is read in seconds and converted to milliseconds. If `targetname` is present, the spawner waits for a use event and sets its use callback to `useF_NPC_Spawn`. Without `targetname`, it automatically spawns during map startup (or immediately if called outside the spawn phase). This gives us a verified route for a simple guard: use an appropriate registered `NPC_*` class, with its `NPC_type` set by that class wrapper, and choose automatic or triggered spawning deliberately.
-- The actual `NPC_spawner` body does not by itself establish which map keys are mandatory for every archetype. The class-specific wrappers and NPC configuration files still need to be checked before authoring a map entity block.
+- The spawn-field table in `code/game/g_spawn.cpp` explicitly parses `NPC_type` into the entity's NPC type field. Therefore the generic `NPC_spawner` can be configured with an existing NPC definition name without adding a new C++ wrapper. The repository contains a `human_merc` definition in `base/ext_data/npcs/human_merc.npc`, with a blaster, 100 health, enemy team assignment, and movement/AI tuning.
+- The dedicated `NPC_Stormtrooper` wrapper chooses between `StormTrooper` and `StormTrooper2` definitions (randomly for its default spawnflags); this is a valid alternative, but less deterministic for repeatable testing.
+- The actual `NPC_spawner` body does not by itself establish all map keys required for every archetype. The generic `NPC_type` field and `human_merc` config are verified, while map geometry, exact origin conventions, and target activation still need a real map load test.
 - A named spawner can be fired by a target chain, but the exact target/use linkage and valid map geometry still need an engine load test.
 - The existing mission manifest uses abstract marker IDs. Those IDs are not engine entity names and are not automatically consumed by OpenJK.
 - A valid playable level also needs a compiled BSP and the required map assets. No Abandoned Relay BSP has been authored or compiled yet.
 
 ## Next implementation sequence
 
-1. Verify a concrete enemy wrapper and its matching NPC configuration (including behaviour defaults and weapon/animation references).
-2. Find a valid example map entity block or map compiler fixture to confirm exact key syntax.
-3. Build a small, original test map with a player start, one enemy, and one exit trigger using only verified entity syntax.
+1. Confirm map-format conventions and exact entity key syntax from a valid source map or editor export.
+2. Create a minimal test map containing a player start and a generic `NPC_spawner` configured with `NPC_type = human_merc`.
+3. Add a target-linked trigger only after its use/target contract is verified.
 4. Compile and load that map in the pinned iOS engine build.
 5. Only then connect the mission manifest to engine entities or add a narrow runtime loader.
 
