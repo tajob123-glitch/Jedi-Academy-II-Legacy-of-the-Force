@@ -17,6 +17,8 @@ def validate(path: Path) -> list[str]:
         return [f"{path}: mission root must be a JSON object"]
 
     errors = []
+    marker_ids = set()
+    marker_roles = {}
     for field in ("id", "title", "location", "player", "objectives", "encounters", "exit"):
         if field not in data:
             errors.append(f"{path}: missing required field '{field}'")
@@ -33,11 +35,11 @@ def validate(path: Path) -> list[str]:
         if any(not isinstance(marker, dict) or not isinstance(marker.get("id"), str) or not marker.get("id") or not isinstance(marker.get("role"), str) for marker in markers):
             errors.append(f"{path}: every location marker needs a string id and role")
             markers = [marker for marker in markers if isinstance(marker, dict) and isinstance(marker.get("id"), str) and marker.get("id") and isinstance(marker.get("role"), str)]
-        marker_ids = [marker["id"] for marker in markers]
-        if len(marker_ids) != len(set(marker_ids)):
+        marker_id_list = [marker["id"] for marker in markers]
+        if len(marker_id_list) != len(set(marker_id_list)):
             errors.append(f"{path}: location marker ids must be unique")
         marker_roles = {marker["id"]: marker["role"] for marker in markers}
-        marker_ids = set(marker_ids)
+        marker_ids = set(marker_id_list)
     if not isinstance(data["player"], dict):
         errors.append(f"{path}: player must be an object")
         player = {}
@@ -87,6 +89,9 @@ def validate(path: Path) -> list[str]:
         if not isinstance(states, list):
             errors.append(f"{path}: encounter {encounter.get('id')} states must be a list")
             states = []
+        if any(not isinstance(state, str) for state in states):
+            errors.append(f"{path}: encounter {encounter.get('id')} states must contain strings")
+            states = [state for state in states if isinstance(state, str)]
         state_set = set(states)
         missing = REQUIRED_ENEMY_STATES - state_set
         if missing:
@@ -96,7 +101,7 @@ def validate(path: Path) -> list[str]:
             errors.append(f"{path}: encounter {encounter.get('id')} transitions must be a list")
             transitions = []
         for transition in transitions:
-            if not isinstance(transition, list) or len(transition) != 2 or not set(transition).issubset(state_set):
+            if not isinstance(transition, list) or len(transition) != 2 or any(not isinstance(state, str) for state in transition) or not set(transition).issubset(state_set):
                 errors.append(f"{path}: invalid state transition {transition}")
         if not encounter.get("id") or not encounter.get("spawn_marker") or not encounter.get("enemy_archetype"):
             errors.append(f"{path}: each encounter needs id, spawn_marker, and enemy_archetype")
@@ -107,7 +112,7 @@ def validate(path: Path) -> list[str]:
     if not isinstance(abilities, list):
         errors.append(f"{path}: force_abilities must be a list")
         abilities = []
-    ability_ids = {item.get("id") for item in abilities if isinstance(item, dict)}
+    ability_ids = {item.get("id") for item in abilities if isinstance(item, dict) and isinstance(item.get("id"), str)}
     if "force_push" in actions and "force_push" not in ability_ids:
         errors.append(f"{path}: required Force Push action has no ability definition")
 

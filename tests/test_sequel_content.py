@@ -67,6 +67,18 @@ class MissionManifestTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unknown marker", result.stdout)
 
+    def test_invalid_location_does_not_crash_validator(self):
+        self.payload["location"] = None
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("location must be an object", result.stdout)
+
+    def test_non_string_enemy_state_fails_cleanly(self):
+        self.payload["encounters"][0]["states"].append({"bad": "state"})
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("states must contain strings", result.stdout)
+
     def test_non_object_root_fails_cleanly(self):
         result = self.run_validator(["not", "a", "mission"])
         self.assertNotEqual(result.returncode, 0)
