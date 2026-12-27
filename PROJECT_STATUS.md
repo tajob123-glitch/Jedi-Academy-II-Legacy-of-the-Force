@@ -6,7 +6,7 @@ Active development is on the `openjk-mobile` branch of the user's fork. The `mas
 
 **Current stage: mobile engine baseline and original-content scaffolding.**
 
-The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", exists as a structured JSON manifest with a host-side validator. It is not yet loaded by the game engine and is not playable.
+The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", now has a compiled original-format Jedi Academy map, a structured mission manifest, three encounter spawners, objective triggers, message targets, navigation markers and a usable relay shutdown button. The mission manifest is still project data and is not yet loaded as a complete campaign sequence by the engine; the map has passed Q3Map2 compilation but has not yet been tested in-game.
 
 ## Verified work
 
@@ -16,7 +16,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Identified Q3Map2 as the appropriate Jedi Academy map compiler and documented the JA compile profile.
 - [x] Added macOS/Xcode iOS build workflow. **The latest retry was cancelled before any build steps ran; no iOS compilation result or IPA is available yet.**
 - [x] Added Linux source validation and mission-manifest checks.
-- [x] Added the first original mission manifest and regression tests.
+- [x] Added the first original mission manifest and host-side validation.\n- [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.\n- [x] Added three NPC encounter spawners, objective triggers, target messages, map markers and an interactive relay shutdown button.\n- [x] Q3Map2 successfully compiled the mission BSP in CI.\n- [x] Added structural checks for mission objectives, encounter spawners and map interactions.
 - [x] A Linux OpenJK reference build has passed previously, but it compiles a separate OpenJK checkout, not this exact project tree.
 
 ## Not yet achieved
@@ -24,7 +24,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [ ] A successful compile of the pinned iOS engine.
 - [ ] An installable or signed iPhone build.
 - [ ] A reproducible Q3Map2 tool installation and successful BSP compile.
-- [ ] Loading the mission manifest inside the game.
+- [ ] Connecting the mission manifest to the original game objective/save systems and loading it in-game.\n- [ ] Testing the compiled mission with legitimate Jedi Academy asset data in the actual engine.
 - [ ] A playable original mission, new combat logic, or original campaign content.
 - [ ] New planets, vehicles, mounts, spacecraft, or voiced dialogue.
 
