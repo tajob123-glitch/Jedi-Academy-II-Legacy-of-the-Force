@@ -21,11 +21,19 @@ struct GameView: View {
     @State private var showingCharacterImporter = false
     @State private var characterImportStatus = ""
     @State private var characterImportRevision = 0
+    @State private var playerWorldPosition = SIMD3<Float>(0, 0, 8)
+    @State private var playerWorldYaw: Float = 0
+    @State private var playerCameraPitch: Float = -0.12
 
     var body: some View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
                              attackPulse: attackPulse, forcePulse: forcePulse, dodgePulse: dodgePulse, resetPulse: resetPulse,
+                             onCharacterTransform: { position, yaw, pitch in
+                                 playerWorldPosition = position
+                                 playerWorldYaw = yaw
+                                 playerCameraPitch = pitch
+                             },
                              onStatusChange: { status, player, enemy, saber, force, dodge in
                                  missionStatus = status
                                  playerHealth = player
@@ -36,7 +44,9 @@ struct GameView: View {
                              })
                 .ignoresSafeArea()
 
-            CadeCharacterOverlay(movement: movement, jumpPulse: jumpPulse,
+            CadeCharacterOverlay(movement: movement, playerPosition: playerWorldPosition,
+                                 playerYaw: playerWorldYaw, cameraPitch: playerCameraPitch,
+                                 jumpPulse: jumpPulse,
                                  attackPulse: attackPulse, forcePulse: forcePulse,
                                  dodgePulse: dodgePulse, reloadToken: characterImportRevision)
                 .ignoresSafeArea()
@@ -216,6 +226,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let forcePulse: Int
     let dodgePulse: Int
     let resetPulse: Int
+    let onCharacterTransform: (SIMD3<Float>, Float, Float) -> Void
     let onStatusChange: (String, Float, Float, Float, Float, Float) -> Void
 
     func makeUIView(context: Context) -> MTKView {
@@ -230,6 +241,7 @@ private struct MetalGameSurface: UIViewRepresentable {
         let renderer = MetalRenderer(view: view)
         context.coordinator.renderer = renderer
         renderer?.onStatusUpdate = onStatusChange
+        renderer?.onCharacterTransform = onCharacterTransform
         view.delegate = renderer
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.drag(_:)))
         pan.maximumNumberOfTouches = 1
@@ -240,6 +252,7 @@ private struct MetalGameSurface: UIViewRepresentable {
 
     func updateUIView(_ uiView: MTKView, context: Context) {
         context.coordinator.renderer?.onStatusUpdate = onStatusChange
+        context.coordinator.renderer?.onCharacterTransform = onCharacterTransform
         context.coordinator.renderer?.setMovement(x: Float(movement.width / 38), y: Float(movement.height / 38))
         context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse, dodge: dodgePulse, reset: resetPulse)
     }
@@ -264,6 +277,9 @@ private struct MetalGameSurface: UIViewRepresentable {
 
 private struct CadeCharacterOverlay: UIViewRepresentable {
     let movement: CGSize
+    let playerPosition: SIMD3<Float>
+    let playerYaw: Float
+    let cameraPitch: Float
     let jumpPulse: Int
     let attackPulse: Int
     let forcePulse: Int
@@ -288,7 +304,8 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
 
     func updateUIView(_ uiView: SCNView, context: Context) {
         context.coordinator.view = uiView
-        context.coordinator.update(movement: movement, jump: jumpPulse,
+        context.coordinator.update(movement: movement, playerPosition: playerPosition,
+                                   playerYaw: playerYaw, cameraPitch: cameraPitch, jump: jumpPulse,
                                    attack: attackPulse, force: forcePulse,
                                    dodge: dodgePulse, reloadToken: reloadToken)
     }
@@ -308,6 +325,8 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
         private var lastReloadToken = -1
         private var actionGeneration = 0
         private var latestMovement = CGSize.zero
+        private var actorNode: SCNNode?
+        private var cameraNode: SCNNode?
         private var actionLockUntil: TimeInterval = 0
 
         func loadCharacterIfNeeded() {
@@ -334,37 +353,44 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                         return
                     }
                     let source = GLTFSCNSceneSource(asset: asset)
-                    guard let scene = source.defaultScene else {
+                    guard let importedScene = source.defaultScene else {
                         print("[CADE] GLB loaded but has no default scene")
                         return
                     }
                     var boundsMin = SCNVector3Zero
                     var boundsMax = SCNVector3Zero
-                    scene.rootNode.getBoundingBoxMin(&boundsMin, max: &boundsMax)
+                    importedScene.rootNode.getBoundingBoxMin(&boundsMin, max: &boundsMax)
                     let height = max(0.001, boundsMax.y - boundsMin.y)
                     let scale = 1.8 / height
-                    scene.rootNode.scale = SCNVector3(scale, scale, scale)
-                    scene.rootNode.eulerAngles.y = .pi
-                    scene.rootNode.position = SCNVector3(
+                    let worldScene = SCNScene()
+                    let actor = SCNNode()
+                    let model = importedScene.rootNode
+                    model.scale = SCNVector3(scale, scale, scale)
+                    model.eulerAngles.y = .pi
+                    model.position = SCNVector3(
                         -(boundsMin.x + boundsMax.x) * 0.5 * scale,
                         -boundsMin.y * scale,
                         -(boundsMin.z + boundsMax.z) * 0.5 * scale
                     )
+                    actor.addChildNode(model)
+                    worldScene.rootNode.addChildNode(actor)
+                    self.actorNode = actor
 
                     let camera = SCNCamera()
                     camera.fieldOfView = 62
                     camera.projectionDirection = .vertical
                     let cameraNode = SCNNode()
                     cameraNode.camera = camera
-                    cameraNode.position = SCNVector3(0, 0.78, 11)
+                    cameraNode.position = SCNVector3(0, 2.1, 11)
                     cameraNode.look(at: SCNVector3(0, 2.1, 0))
-                    scene.rootNode.addChildNode(cameraNode)
+                    worldScene.rootNode.addChildNode(cameraNode)
+                    self.cameraNode = cameraNode
                     let ambient = SCNNode()
                     let ambientLight = SCNLight()
                     ambientLight.type = .ambient
                     ambientLight.intensity = 420
                     ambient.light = ambientLight
-                    scene.rootNode.addChildNode(ambient)
+                    worldScene.rootNode.addChildNode(ambient)
                     let key = SCNNode()
                     let keyLight = SCNLight()
                     keyLight.type = .directional
@@ -372,16 +398,16 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                     keyLight.castsShadow = false
                     key.light = keyLight
                     key.eulerAngles = SCNVector3(-0.65, 0.45, 0)
-                    scene.rootNode.addChildNode(key)
-                    scene.background.contents = UIColor.clear
-                    view.scene = scene
+                    worldScene.rootNode.addChildNode(key)
+                    worldScene.background.contents = UIColor.clear
+                    view.scene = worldScene
                     view.pointOfView = cameraNode
                     self.players.removeAll()
                     for clip in source.animations {
                         let keyName = clip.name.lowercased()
                         clip.animationPlayer.animation.repeatCount =
                             (keyName == "idle" || keyName == "walk" || keyName == "jog" || keyName == "sprint") ? CGFloat.infinity : 1
-                        scene.rootNode.addAnimationPlayer(clip.animationPlayer, forKey: clip.name)
+                        model.addAnimationPlayer(clip.animationPlayer, forKey: clip.name)
                         self.players[keyName] = clip.animationPlayer
                     }
                     self.loadedURL = url
@@ -391,9 +417,17 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
             }
         }
 
-        func update(movement: CGSize, jump: Int, attack: Int, force: Int,
+        func update(movement: CGSize, playerPosition: SIMD3<Float>, playerYaw: Float,
+                    cameraPitch: Float, jump: Int, attack: Int, force: Int,
                     dodge: Int, reloadToken: Int) {
             latestMovement = movement
+            actorNode?.position = SCNVector3(playerPosition.x, playerPosition.y, playerPosition.z)
+            actorNode?.eulerAngles.y = playerYaw
+            let target = SIMD3<Float>(playerPosition.x, playerPosition.y + 2.1, playerPosition.z)
+            let distance: Float = 11
+            let offset = SIMD3<Float>(sin(playerYaw) * cos(cameraPitch), sin(cameraPitch), cos(playerYaw) * cos(cameraPitch)) * distance
+            cameraNode?.position = SCNVector3(target.x + offset.x, target.y + offset.y, target.z + offset.z)
+            cameraNode?.look(at: SCNVector3(target.x, target.y, target.z))
             if reloadToken != lastReloadToken {
                 lastReloadToken = reloadToken
                 loadCharacterIfNeeded()
