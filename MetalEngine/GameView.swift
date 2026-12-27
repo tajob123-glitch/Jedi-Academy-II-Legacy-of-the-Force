@@ -21,10 +21,12 @@ struct GameView: View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
                              attackPulse: attackPulse, forcePulse: forcePulse, resetPulse: resetPulse,
-                             onStatusChange: { status, player, enemy in
+                             onStatusChange: { status, player, enemy, saber, force in
                                  missionStatus = status
                                  playerHealth = player
                                  enemyHealth = enemy
+                                 saberCooldown = saber
+                                 forceCooldown = force
                              })
                 .ignoresSafeArea()
 
