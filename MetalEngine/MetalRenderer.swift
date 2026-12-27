@@ -1,0 +1,185 @@
+import Foundation
+import Metal
+import MetalKit
+import simd
+
+private struct Vertex {
+    var position: SIMD3<Float>
+    var color: SIMD4<Float>
+}
+
+private struct Uniforms {
+    var viewProjection: simd_float4x4
+}
+
+final class MetalRenderer: NSObject, MTKViewDelegate {
+    private let device: MTLDevice
+    private let queue: MTLCommandQueue
+    private let pipeline: MTLRenderPipelineState
+    private let depthState: MTLDepthStencilState
+    private var vertexBuffer: MTLBuffer
+    private var vertexCount: Int
+    private var yaw: Float = 0
+    private var pitch: Float = -0.12
+    private var cameraDistance: Float = 15
+
+    init?(view: MTKView) {
+        guard let device = view.device,
+              let queue = device.makeCommandQueue(),
+              let library = device.makeDefaultLibrary(),
+              let vertex = library.makeFunction(name: "vertex_main"),
+              let fragment = library.makeFunction(name: "fragment_main") else { return nil }
+        self.device = device
+        self.queue = queue
+
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = vertex
+        descriptor.fragmentFunction = fragment
+        descriptor.colorAttachments[0].pixelFormat = view.colorPixelFormat
+        descriptor.depthAttachmentPixelFormat = view.depthStencilPixelFormat
+        guard let pipeline = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
+        self.pipeline = pipeline
+
+        let depth = MTLDepthStencilDescriptor()
+        depth.depthCompareFunction = .less
+        depth.isDepthWriteEnabled = true
+        guard let depthState = device.makeDepthStencilState(descriptor: depth) else { return nil }
+        self.depthState = depthState
+
+        let vertices = Self.makeRelayArchitecture()
+        self.vertexCount = vertices.count
+        guard let buffer = device.makeBuffer(bytes: vertices,
+                                             length: vertices.count * MemoryLayout<Vertex>.stride,
+                                             options: .storageModeShared) else { return nil }
+        self.vertexBuffer = buffer
+        super.init()
+    }
+
+    func look(deltaX: Float, deltaY: Float) {
+        yaw -= deltaX * 0.004
+        pitch = min(0.55, max(-0.65, pitch + deltaY * 0.003))
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+        guard let drawable = view.currentDrawable,
+              let pass = view.currentRenderPassDescriptor,
+              let command = queue.makeCommandBuffer(),
+              let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
+
+        let aspect = Float(view.drawableSize.width / max(view.drawableSize.height, 1))
+        let projection = Self.perspective(fov: 62 * .pi / 180, aspect: aspect, near: 0.1, far: 180)
+        let target = SIMD3<Float>(0, 2.1, 0)
+        let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * cameraDistance
+        let viewMatrix = Self.lookAt(eye: target + offset, center: target, up: SIMD3<Float>(0, 1, 0))
+        var uniforms = Uniforms(viewProjection: projection * viewMatrix)
+
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setDepthStencilState(depthState)
+        encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
+        encoder.endEncoding()
+        command.present(drawable)
+        command.commit()
+    }
+
+    private static func makeRelayArchitecture() -> [Vertex] {
+        var out: [Vertex] = []
+        let steel = SIMD4<Float>(0.18, 0.27, 0.34, 1)
+        let darkSteel = SIMD4<Float>(0.075, 0.12, 0.17, 1)
+        let litSteel = SIMD4<Float>(0.34, 0.43, 0.48, 1)
+        let amber = SIMD4<Float>(0.95, 0.43, 0.12, 1)
+        let cyan = SIMD4<Float>(0.08, 0.62, 0.78, 1)
+
+        func tri(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ color: SIMD4<Float>) {
+            out += [Vertex(position: a, color: color), Vertex(position: b, color: color), Vertex(position: c, color: color)]
+        }
+        func quad(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ d: SIMD3<Float>, _ color: SIMD4<Float>) {
+            tri(a, b, c, color); tri(a, c, d, color)
+        }
+        func beam(_ a: SIMD3<Float>, _ b: SIMD3<Float>, width: Float, color: SIMD4<Float>) {
+            let direction = simd_normalize(b - a)
+            let side = simd_normalize(simd_cross(direction, SIMD3<Float>(0, 0, 1))) * width
+            let up = SIMD3<Float>(0, width, 0)
+            let p0 = a - side, p1 = a + side, p2 = b + side, p3 = b - side
+            quad(p0, p1, p2, p3, color)
+            quad(p0, p3, p3 - up, p0 - up, darkSteel)
+            quad(p1, p1 + up, p2 + up, p2, litSteel)
+        }
+
+        // Continuous deck and inset service lanes.
+        quad(SIMD3(-14, 0, -25), SIMD3(14, 0, -25), SIMD3(14, 0, 25), SIMD3(-14, 0, 25), darkSteel)
+        for z in stride(from: -22.0 as Float, through: 22.0, by: 4.0) {
+            quad(SIMD3(-13.8, 0.015, z), SIMD3(13.8, 0.015, z + 0.055),
+                 SIMD3(13.8, 0.015, z + 0.12), SIMD3(-13.8, 0.015, z + 0.065), steel)
+        }
+        quad(SIMD3(-2.8, 0.025, -24), SIMD3(2.8, 0.025, -24), SIMD3(2.8, 0.025, 24), SIMD3(-2.8, 0.025, 24), steel)
+
+        // Tall angled bulkheads form an enclosed relay hall, not primitive block props.
+        quad(SIMD3(-14, 0, -25), SIMD3(-11.5, 5.5, -25), SIMD3(-11.5, 5.5, 25), SIMD3(-14, 0, 25), darkSteel)
+        quad(SIMD3(14, 0, 25), SIMD3(11.5, 5.5, 25), SIMD3(11.5, 5.5, -25), SIMD3(14, 0, -25), darkSteel)
+        quad(SIMD3(-11.5, 5.5, -25), SIMD3(-14, 0, -25), SIMD3(-14, 0, 25), SIMD3(-11.5, 5.5, 25), steel)
+        quad(SIMD3(11.5, 5.5, 25), SIMD3(14, 0, 25), SIMD3(14, 0, -25), SIMD3(11.5, 5.5, -25), steel)
+
+        // Repeating structural ribs, overhead conduits and suspended luminaires.
+        for z in stride(from: -20.0 as Float, through: 20.0, by: 8.0) {
+            beam(SIMD3(-11.3, 0.2, z), SIMD3(-11.3, 7.0, z + 1.1), width: 0.22, color: litSteel)
+            beam(SIMD3(11.3, 0.2, z), SIMD3(11.3, 7.0, z + 1.1), width: 0.22, color: litSteel)
+            beam(SIMD3(-11.3, 7.0, z + 1.1), SIMD3(11.3, 7.0, z + 1.1), width: 0.24, color: steel)
+            quad(SIMD3(-8, 6.35, z), SIMD3(8, 6.35, z), SIMD3(8, 6.43, z + 0.15), SIMD3(-8, 6.43, z + 0.15), cyan)
+        }
+        // Raised side walkways and grated maintenance platforms.
+        for sideSign in [-1.0 as Float, 1.0] {
+            let x = sideSign * 8.6
+            quad(SIMD3(x - 1.2, 2.3, -23), SIMD3(x + 1.2, 2.3, -23), SIMD3(x + 1.2, 2.3, 23), SIMD3(x - 1.2, 2.3, 23), steel)
+            beam(SIMD3(x - 1.1, 2.3, -23), SIMD3(x - 1.1, 3.3, -23), width: 0.08, color: litSteel)
+            beam(SIMD3(x + 1.1, 2.3, -23), SIMD3(x + 1.1, 3.3, -23), width: 0.08, color: litSteel)
+            for z in stride(from: -21.0 as Float, through: 21.0, by: 3.0) {
+                quad(SIMD3(x - 1.0, 2.32, z), SIMD3(x + 1.0, 2.32, z),
+                     SIMD3(x + 1.0, 2.35, z + 0.045), SIMD3(x - 1.0, 2.35, z + 0.045), darkSteel)
+            }
+        }
+        // Far relay aperture and illuminated concentric transmission rings.
+        for radius in [4.8 as Float, 4.55, 4.3] {
+            let segments = 48
+            for i in 0..<segments {
+                let a0 = Float(i) * 2 * .pi / Float(segments)
+                let a1 = Float(i + 1) * 2 * .pi / Float(segments)
+                let p0 = SIMD3(cos(a0) * radius, 3.1 + sin(a0) * radius, -24.5)
+                let p1 = SIMD3(cos(a1) * radius, 3.1 + sin(a1) * radius, -24.5)
+                let q0 = SIMD3(cos(a0) * (radius - 0.12), 3.1 + sin(a0) * (radius - 0.12), -24.5)
+                let q1 = SIMD3(cos(a1) * (radius - 0.12), 3.1 + sin(a1) * (radius - 0.12), -24.5)
+                quad(p0, p1, q1, q0, radius > 4.6 ? amber : cyan)
+            }
+        }
+        // Forward console plinths and angled illuminated control faces.
+        for x in [-5.2 as Float, 5.2] {
+            quad(SIMD3(x - 1.6, 0.1, -15), SIMD3(x + 1.6, 0.1, -15), SIMD3(x + 1.2, 1.45, -13), SIMD3(x - 1.2, 1.45, -13), darkSteel)
+            quad(SIMD3(x - 1.1, 1.46, -13.2), SIMD3(x + 1.1, 1.46, -13.2), SIMD3(x + 0.9, 1.9, -12.9), SIMD3(x - 0.9, 1.9, -12.9), amber)
+        }
+        return out
+    }
+
+    private static func perspective(fov: Float, aspect: Float, near: Float, far: Float) -> simd_float4x4 {
+        let y = 1 / tan(fov * 0.5)
+        let x = y / aspect
+        let z = far / (near - far)
+        return simd_float4x4(columns: (
+            SIMD4(x, 0, 0, 0), SIMD4(0, y, 0, 0),
+            SIMD4(0, 0, z, -1), SIMD4(0, 0, near * z, 0)
+        ))
+    }
+
+    private static func lookAt(eye: SIMD3<Float>, center: SIMD3<Float>, up: SIMD3<Float>) -> simd_float4x4 {
+        let z = simd_normalize(eye - center)
+        let x = simd_normalize(simd_cross(up, z))
+        let y = simd_cross(z, x)
+        return simd_float4x4(columns: (
+            SIMD4(x.x, y.x, z.x, 0), SIMD4(x.y, y.y, z.y, 0),
+            SIMD4(x.z, y.z, z.z, 0),
+            SIMD4(-simd_dot(x, eye), -simd_dot(y, eye), -simd_dot(z, eye), 1)
+        ))
+    }
+}
