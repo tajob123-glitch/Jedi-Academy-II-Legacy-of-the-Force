@@ -179,7 +179,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
         let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
-            memcpy(actorBuffer.contents(), actors, actors.count * MemoryLayout<Vertex>.stride)
+            actors.withUnsafeBytes { rawBuffer in
+                if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
+            }
             encoder.setVertexBuffer(actorBuffer, offset: 0, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: actors.count)
         }
