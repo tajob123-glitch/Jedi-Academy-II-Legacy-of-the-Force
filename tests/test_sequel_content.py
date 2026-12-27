@@ -12,6 +12,9 @@ VALIDATOR = ROOT / "scripts" / "validate_sequel_content.py"
 MANIFEST = ROOT / "sequel" / "missions" / "the_abandoned_relay.json"
 
 class MissionManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+
     def run_validator(self, payload):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mission.json"
@@ -23,18 +26,33 @@ class MissionManifestTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_missing_force_push_definition_fails(self):
-        payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        payload["force_abilities"] = []
-        result = self.run_validator(payload)
+        self.payload["force_abilities"] = []
+        result = self.run_validator(self.payload)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no ability definition", result.stdout)
 
     def test_invalid_enemy_transition_fails(self):
-        payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        payload["encounters"][0]["transitions"].append(["idle", "teleport"])
-        result = self.run_validator(payload)
+        self.payload["encounters"][0]["transitions"].append(["idle", "teleport"])
+        result = self.run_validator(self.payload)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("invalid state transition", result.stdout)
+
+    def test_non_object_root_fails_cleanly(self):
+        result = self.run_validator(["not", "a", "mission"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("root must be a JSON object", result.stdout)
+
+    def test_non_list_encounters_fails_cleanly(self):
+        self.payload["encounters"] = {"enemy": "guard"}
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("encounters must be a list", result.stdout)
+
+    def test_duplicate_objective_ids_fail(self):
+        self.payload["objectives"].append(dict(self.payload["objectives"][0]))
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("objective ids must be unique", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,45 +13,84 @@ def validate(path: Path) -> list[str]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{path}: {exc}"]
+    if not isinstance(data, dict):
+        return [f"{path}: mission root must be a JSON object"]
+
     errors = []
     for field in ("id", "title", "location", "player", "objectives", "encounters", "exit"):
         if field not in data:
             errors.append(f"{path}: missing required field '{field}'")
     if errors:
         return errors
+    if not isinstance(data["location"], dict) or not data["location"].get("id"):
+        errors.append(f"{path}: location must be an object with an id")
+    if not isinstance(data["player"], dict):
+        errors.append(f"{path}: player must be an object")
+        player = {}
+    else:
+        player = data["player"]
     if data.get("schema_version") != 1:
         errors.append(f"{path}: schema_version must be 1")
-    if not isinstance(data["objectives"], list) or not data["objectives"]:
+
+    objectives = data["objectives"]
+    if not isinstance(objectives, list) or not objectives:
         errors.append(f"{path}: at least one objective is required")
         objectives = []
-    else:
-        objectives = data["objectives"]
+    if any(not isinstance(item, dict) for item in objectives):
+        errors.append(f"{path}: objectives must contain objects")
+        objectives = [item for item in objectives if isinstance(item, dict)]
     objective_ids = [item.get("id") for item in objectives]
     if len(objective_ids) != len(set(objective_ids)):
         errors.append(f"{path}: objective ids must be unique")
-    if any(not item.get("id") or not item.get("type") or not item.get("target") and not item.get("target_group") for item in objectives):
-        errors.append(f"{path}: every objective needs an id, type, and target or target_group")
-    player = data["player"]
-    if not player.get("spawn") or not player.get("required_actions"):
+    for item in objectives:
+        if not item.get("id") or not item.get("type") or not (item.get("target") or item.get("target_group")):
+            errors.append(f"{path}: every objective needs an id, type, and target or target_group")
+
+    actions = player.get("required_actions", [])
+    if not player.get("spawn") or not isinstance(actions, list) or not actions:
         errors.append(f"{path}: player needs a spawn marker and required actions")
-    encounter_ids = [item.get("id") for item in data["encounters"]]
+
+    encounters = data["encounters"]
+    if not isinstance(encounters, list):
+        errors.append(f"{path}: encounters must be a list")
+        encounters = []
+    if any(not isinstance(item, dict) for item in encounters):
+        errors.append(f"{path}: encounters must contain objects")
+        encounters = [item for item in encounters if isinstance(item, dict)]
+    encounter_ids = [item.get("id") for item in encounters]
     if len(encounter_ids) != len(set(encounter_ids)):
         errors.append(f"{path}: encounter ids must be unique")
-    for encounter in data["encounters"]:
-        states = set(encounter.get("states", []))
-        missing = REQUIRED_ENEMY_STATES - states
+    for encounter in encounters:
+        states = encounter.get("states", [])
+        if not isinstance(states, list):
+            errors.append(f"{path}: encounter {encounter.get('id')} states must be a list")
+            states = []
+        state_set = set(states)
+        missing = REQUIRED_ENEMY_STATES - state_set
         if missing:
             errors.append(f"{path}: encounter {encounter.get('id')} missing states {sorted(missing)}")
-        for transition in encounter.get("transitions", []):
-            if len(transition) != 2 or not set(transition).issubset(states):
+        transitions = encounter.get("transitions", [])
+        if not isinstance(transitions, list):
+            errors.append(f"{path}: encounter {encounter.get('id')} transitions must be a list")
+            transitions = []
+        for transition in transitions:
+            if not isinstance(transition, list) or len(transition) != 2 or not set(transition).issubset(state_set):
                 errors.append(f"{path}: invalid state transition {transition}")
-        if not encounter.get("spawn_marker") or not encounter.get("enemy_archetype"):
-            errors.append(f"{path}: encounter {encounter.get('id')} needs spawn_marker and enemy_archetype")
-    force_ids = {item.get("id") for item in data.get("force_abilities", [])}
-    if "force_push" in player.get("required_actions", []) and "force_push" not in force_ids:
+        if not encounter.get("id") or not encounter.get("spawn_marker") or not encounter.get("enemy_archetype"):
+            errors.append(f"{path}: each encounter needs id, spawn_marker, and enemy_archetype")
+
+    abilities = data.get("force_abilities", [])
+    if not isinstance(abilities, list):
+        errors.append(f"{path}: force_abilities must be a list")
+        abilities = []
+    ability_ids = {item.get("id") for item in abilities if isinstance(item, dict)}
+    if "force_push" in actions and "force_push" not in ability_ids:
         errors.append(f"{path}: required Force Push action has no ability definition")
+
     exit_config = data["exit"]
-    if exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
+    if not isinstance(exit_config, dict):
+        errors.append(f"{path}: exit must be an object")
+    elif exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
         errors.append(f"{path}: gated exit requires a completion_state")
     return errors
 
