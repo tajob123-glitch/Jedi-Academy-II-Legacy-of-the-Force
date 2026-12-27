@@ -7,6 +7,9 @@ on:
       - ".gitmodules"
       - "engine/openjk"
       - ".github/workflows/openjk-mobile-baseline.yml"
+      - "scripts/**"
+      - "sequel/**"
+      - "docs/SEQUEL_GAMEPLAY_ARCHITECTURE.md"
   workflow_dispatch:
 
 permissions:
@@ -15,8 +18,6 @@ permissions:
 jobs:
   ios-single-player:
     name: Build OpenJK single-player iOS app
-    # Use a broadly available macOS hosted-runner label. Xcode is selected
-    # explicitly below so the runner image and toolchain version are separate.
     runs-on: macos-15
     steps:
       - name: Check out project and pinned iOS engine
