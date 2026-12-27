@@ -344,6 +344,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                     let height = max(0.001, boundsMax.y - boundsMin.y)
                     let scale = 1.8 / height
                     scene.rootNode.scale = SCNVector3(scale, scale, scale)
+                    scene.rootNode.eulerAngles.y = .pi
                     scene.rootNode.position = SCNVector3(
                         -(boundsMin.x + boundsMax.x) * 0.5 * scale,
                         -boundsMin.y * scale,
@@ -355,7 +356,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                     camera.projectionDirection = .vertical
                     let cameraNode = SCNNode()
                     cameraNode.camera = camera
-                    cameraNode.position = SCNVector3(0, 2.1, 11)
+                    cameraNode.position = SCNVector3(0, 0.78, 11)
                     cameraNode.look(at: SCNVector3(0, 2.1, 0))
                     scene.rootNode.addChildNode(cameraNode)
                     let ambient = SCNNode()
