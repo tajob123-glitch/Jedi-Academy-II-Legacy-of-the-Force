@@ -22,6 +22,16 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var yaw: Float = 0
     private var pitch: Float = -0.12
     private var cameraDistance: Float = 15
+    private var playerPosition = SIMD3<Float>(0, 0, 8)
+    private var movementInput = SIMD2<Float>(repeating: 0)
+    private var verticalVelocity: Float = 0
+    private var grounded = true
+    private var lastFrameTime = CACurrentMediaTime()
+    private var lastJumpPulse = 0
+    private var lastAttackPulse = 0
+    private var lastForcePulse = 0
+    private var attackFlash = 0.0
+    private var forceFlash = 0.0
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -69,6 +79,48 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         pitch = min(0.55, max(-0.65, pitch + deltaY * 0.003))
     }
 
+    func setMovement(x: Float, y: Float) {
+        movementInput = SIMD2(max(-1, min(1, x)), max(-1, min(1, y)))
+    }
+
+    func setActionPulses(jump: Int, attack: Int, force: Int) {
+        if jump != lastJumpPulse {
+            lastJumpPulse = jump
+            if grounded { verticalVelocity = 6.2; grounded = false }
+        }
+        if attack != lastAttackPulse {
+            lastAttackPulse = attack
+            attackFlash = 0.22
+        }
+        if force != lastForcePulse {
+            lastForcePulse = force
+            forceFlash = 0.45
+        }
+    }
+
+    private func updateSimulation() {
+        let now = CACurrentMediaTime()
+        let dt = Float(min(0.05, max(0, now - lastFrameTime)))
+        lastFrameTime = now
+        let forward = SIMD3<Float>(-sin(yaw), 0, -cos(yaw))
+        let right = SIMD3<Float>(cos(yaw), 0, -sin(yaw))
+        let wish = right * movementInput.x + forward * -movementInput.y
+        if simd_length_squared(wish) > 0.001 {
+            playerPosition += simd_normalize(wish) * (4.0 * dt)
+        }
+        if !grounded {
+            verticalVelocity -= 17.0 * dt
+            playerPosition.y += verticalVelocity * dt
+            if playerPosition.y <= 0 {
+                playerPosition.y = 0
+                verticalVelocity = 0
+                grounded = true
+            }
+        }
+        attackFlash = max(0, attackFlash - Double(dt))
+        forceFlash = max(0, forceFlash - Double(dt))
+    }
+
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
@@ -77,9 +129,10 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
               let command = queue.makeCommandBuffer(),
               let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
 
+        updateSimulation()
         let aspect = Float(view.drawableSize.width / max(view.drawableSize.height, 1))
         let projection = Self.perspective(fov: 62 * .pi / 180, aspect: aspect, near: 0.1, far: 180)
-        let target = SIMD3<Float>(0, 2.1, 0)
+        let target = playerPosition + SIMD3<Float>(0, 2.1, 0)
         let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * cameraDistance
         let viewMatrix = Self.lookAt(eye: target + offset, center: target, up: SIMD3<Float>(0, 1, 0))
         var uniforms = Uniforms(viewProjection: projection * viewMatrix)
