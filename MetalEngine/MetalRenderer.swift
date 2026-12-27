@@ -576,19 +576,21 @@ struct SkeletalAnimationClip {
 struct SkeletonJoint {
     /// Parent index, or -1 for a root joint. Parent joints must precede children.
     let parentIndex: Int
+    /// Authored local-space rest transform from the source rig.
+    let bindTransform: JointTransform
+    /// Inverse of this joint's global bind-pose matrix.
     let inverseBindMatrix: simd_float4x4
 }
 
 enum SkeletalPoseSampler {
     /// Returns skinning matrices in skeleton order: global animated transform * inverse bind.
-    /// Tracks without keys retain the identity local transform until authored bind-pose
-    /// transforms are supplied by the importer.
+    /// Joints without animation tracks retain their authored rest transform.
     static func skinningPalette(clip: SkeletalAnimationClip,
                                 skeleton: [SkeletonJoint],
                                 time: Float,
                                 looping: Bool) -> [simd_float4x4] {
         let sampleTime = clip.sampleTime(time, looping: looping)
-        var local = Array(repeating: JointTransform(), count: skeleton.count)
+        var local = skeleton.map(\\.bindTransform)
         for track in clip.tracks where track.jointIndex >= 0 && track.jointIndex < skeleton.count {
             if let transform = track.sample(at: sampleTime) {
                 local[track.jointIndex] = transform
@@ -599,15 +601,24 @@ enum SkeletalPoseSampler {
         var palette = Array(repeating: matrix_identity_float4x4, count: skeleton.count)
         for index in skeleton.indices {
             let parent = skeleton[index].parentIndex
-            let localMatrix = local[index].matrix
+            // The importer must order parents before children. Invalid parents safely
+            // become roots rather than indexing an unrelated joint.
             if parent >= 0 && parent < index {
-                global[index] = global[parent] * localMatrix
+                global[index] = global[parent] * local[index].matrix
             } else {
-                global[index] = localMatrix
+                global[index] = local[index].matrix
             }
             palette[index] = global[index] * skeleton[index].inverseBindMatrix
         }
         return palette
+    }
+
+    /// Metal shader currently reserves 96 joint matrices per draw.
+    static func isSupportedByCurrentShader(skeleton: [SkeletonJoint]) -> Bool {
+        !skeleton.isEmpty && skeleton.count <= 96 &&
+        skeleton.enumerated().allSatisfy { index, joint in
+            joint.parentIndex == -1 || (joint.parentIndex >= 0 && joint.parentIndex < index)
+        }
     }
 }
 
