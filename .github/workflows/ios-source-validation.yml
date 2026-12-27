@@ -36,3 +36,5 @@ jobs:
         run: python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios scripts
       - name: Validate original mission content
         run: python3 scripts/validate_sequel_content.py
+      - name: Validate Abandoned Relay map structure
+        run: python3 scripts/validate_map_source.py

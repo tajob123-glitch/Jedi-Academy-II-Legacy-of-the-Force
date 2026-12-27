@@ -36,7 +36,7 @@ guards = [e for e in entities if re.search(r'"classname"\\s+"NPC_spawner"', e)]
 if len(worlds) != 1 or not starts or not guards:
     raise SystemExit("Expected one worldspawn, player start, and NPC spawner")
 
-world_blocks = top_level_blocks(worlds[0])
+world_blocks = top_level_blocks(worlds[0][1:-1])
 brushes = world_blocks[1:]
 if not brushes:
     raise SystemExit("Worldspawn has no brushes")
