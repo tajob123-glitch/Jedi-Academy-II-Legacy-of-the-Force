@@ -10,7 +10,7 @@ The OpenJK branch remains the reference for mission structure, encounter design,
 
 ## Native asset formats
 
-The current import picker and character-folder scan recognize GLB/GLTF, USDZ/USD, OBJ, DAE, STL and PLY file extensions. The active renderer still delegates decoding to Apple's Model I/O framework, so GLB acceptance and preservation of glTF skinning/animation must be proven on-device before this path is considered supported. Do not treat file-extension recognition as proof that the model or its animations load. If Model I/O rejects the supplied GLB or strips its rig, integrate a dedicated glTF 2.0 loader rather than converting Cade to a static mesh. The renderer must support:
+The iOS import picker accepts GLB/GLTF, USDZ/USD, OBJ, DAE, STL and PLY. GLB/GLTF assets are loaded through GLTFKit2 and converted to a SceneKit scene so the source skeleton and animation clips can be evaluated. Cade currently renders in a transparent SceneKit overlay above the Metal world; it is an interim integration and does not yet share Metal depth or world-space occlusion. USD/USDZ/OBJ-style static assets continue through the Model I/O position-only Metal path. The renderer must support:
 - indexed meshes and multiple submeshes;
 - vertex positions, normals, tangents, UVs and skin weights;
 - physically based base-colour, metallic, roughness and normal textures;
@@ -56,3 +56,8 @@ The first static character-rendering path scans Documents/Characters for the new
 ## Cade Katarn supplied character
 
 The supplied `export-meshy-ai-2026-12-27-5f3c80-pack.glb` was inspected locally: it is glTF 2.0 binary with one mesh, one skin, 26 nodes and 31 named animation clips. The clips include Idle, Walk, Jog, Sprint, Crouch, Crouch walk, Forward roll, Jump takeoff, Jump airborne, Ninja jump landing, Death, Spell charge, Sword combo A/B/C, Sword dash, Sword full combo, Sword lunge, Sword ready and Sword slash. The source credit requested by its creator is: `Rigged and animated with Marrow by bxzex (marrowrig.com)`. The binary asset is intentionally not committed to this repository; import it locally through the app. Next implementation work must validate that all 31 clips, the skin and the mesh survive import, then map them to gameplay states and wire the GPU skinning pipeline. Until that is complete, Cade is not yet animated in-game.
+
+
+## GLB animated character runtime
+
+The current Cade integration uses the GLTFKit2 Swift package to decode glTF 2.0 and its SceneKit bridge to evaluate the imported skin and clips. A transparent SCNView is layered over the Metal gameplay surface. It maps the joystick to Idle/Walk/Jog/Sprint and action pulses to Jump Takeoff, Sword Combo A, Spell Charge and Forward Roll. This bridge is intended to prove the supplied animation set in the running game; the next production renderer task is unified world-space rendering with correct depth and character transforms.
