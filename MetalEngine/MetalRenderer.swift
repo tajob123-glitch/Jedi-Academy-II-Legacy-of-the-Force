@@ -168,6 +168,15 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if let pad = GCController.controllers().first?.extendedGamepad {
             let stick = pad.leftThumbstick
             input = SIMD2<Float>(stick.xAxis.value, -stick.yAxis.value)
+
+            // The right stick independently orbits the third-person camera.
+            // Apply a small dead zone so resting controller drift cannot move the view.
+            let lookStick = pad.rightThumbstick
+            let lookX = abs(lookStick.xAxis.value) > 0.12 ? lookStick.xAxis.value : 0
+            let lookY = abs(lookStick.yAxis.value) > 0.12 ? lookStick.yAxis.value : 0
+            yaw -= lookX * 2.2 * dt
+            pitch = min(0.55, max(-0.65, pitch + lookY * 1.7 * dt))
+
             let jumpPressed = pad.buttonA.isPressed
             let missionEnded = playerHealth <= 0 || enemyHealth <= 0
             if jumpPressed && !controllerJumpWasPressed && grounded && !missionEnded { verticalVelocity = 6.2; grounded = false }
