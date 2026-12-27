@@ -1,0 +1,1 @@
+Browser prototype deployment trigger. Play from web/index.html.
