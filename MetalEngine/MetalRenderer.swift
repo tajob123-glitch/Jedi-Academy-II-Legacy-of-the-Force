@@ -15,14 +15,26 @@ private struct Uniforms {
     var viewProjection: simd_float4x4
 }
 
+private struct ModelUniforms {
+    var viewProjection: simd_float4x4
+    var modelMatrix: simd_float4x4
+    var color: SIMD4<Float>
+}
+
 final class MetalRenderer: NSObject, MTKViewDelegate {
     private let device: MTLDevice
     private let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let modelPipeline: MTLRenderPipelineState
     private let depthState: MTLDepthStencilState
     private var vertexBuffer: MTLBuffer
     private var vertexCount: Int
     private var actorBuffer: MTLBuffer
+    private var importedPlayerMeshes: [MTKMesh] = []
+    private var importedPlayerBoundsMin = SIMD3<Float>(repeating: 0)
+    private var importedPlayerBoundsMax = SIMD3<Float>(repeating: 1.8)
+    private var importedPlayerURL: URL?
+    private var lastCharacterScanTime: CFTimeInterval = 0
     private var enemyPosition = SIMD3<Float>(0, 0, -7)
     private var enemyHealth: Float = 100
     private var playerHealth: Float = 100
@@ -87,6 +99,18 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         descriptor.vertexDescriptor = vertexDescriptor
         guard let pipeline = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
         self.pipeline = pipeline
+
+        let modelVertexDescriptor = MDLVertexDescriptor()
+        modelVertexDescriptor.attributes[0] = MDLVertexAttribute(name: MDLVertexAttributePosition, format: .float3, offset: 0, bufferIndex: 0)
+        modelVertexDescriptor.layouts[0] = MDLVertexBufferLayout(stride: MemoryLayout<SIMD3<Float>>.stride)
+        let modelDescriptor = MTLRenderPipelineDescriptor()
+        modelDescriptor.vertexFunction = library.makeFunction(name: "model_vertex_main")
+        modelDescriptor.fragmentFunction = fragment
+        modelDescriptor.colorAttachments[0].pixelFormat = view.colorPixelFormat
+        modelDescriptor.depthAttachmentPixelFormat = view.depthStencilPixelFormat
+        modelDescriptor.vertexDescriptor = MTKMetalVertexDescriptorFromModelIO(modelVertexDescriptor)
+        guard let modelPipeline = try? device.makeRenderPipelineState(descriptor: modelDescriptor) else { return nil }
+        self.modelPipeline = modelPipeline
 
         let depth = MTLDepthStencilDescriptor()
         depth.depthCompareFunction = .less
@@ -356,7 +380,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted)
+        loadImportedPlayerIfNeeded()
+        if !importedPlayerMeshes.isEmpty {
+            drawImportedPlayer(encoder: encoder, viewProjection: uniforms.viewProjection)
+        }
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted, includePlayer: importedPlayerMeshes.isEmpty)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -373,7 +401,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     // Smooth articulated silhouettes provide visible combatants without block-shaped props.
     private static func makeActorGeometry(player: SIMD3<Float>, enemy: SIMD3<Float>,
                                           enemyAlive: Bool, enemyStunned: Bool,
-                                          enemyHealth: Float, playerHealth: Float, playerHurt: Bool, enemyWindup: Bool, extractionAvailable: Bool) -> [Vertex] {
+                                          enemyHealth: Float, playerHealth: Float, playerHurt: Bool, enemyWindup: Bool, extractionAvailable: Bool, includePlayer: Bool) -> [Vertex] {
         var out: [Vertex] = []
         func ellipsoid(_ center: SIMD3<Float>, _ scale: SIMD3<Float>, _ color: SIMD4<Float>) {
             let rings = 8, segments = 12
@@ -422,10 +450,12 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if hostile { ellipsoid(root + SIMD3(0,1.42,0), SIMD3(0.38 * max(0,health/100),0.035,0.035), SIMD4(0.9,0.12,0.08,1)) }
             if stunned { ellipsoid(root + SIMD3(0,1.52,0), SIMD3(0.12,0.06,0.12), SIMD4(0.2,0.8,1,1)) }
         }
-        humanoid(player, hostile: false, health: playerHealth, stunned: playerHurt)
-        if playerHealth < 100 {
-            let barWidth = 0.38 * max(0, playerHealth / 100)
-            ellipsoid(player + SIMD3(0, 1.42, 0), SIMD3(barWidth, 0.035, 0.035), SIMD4(0.12, 0.78, 1, 1))
+        if includePlayer {
+            humanoid(player, hostile: false, health: playerHealth, stunned: playerHurt)
+            if playerHealth < 100 {
+                let barWidth = 0.38 * max(0, playerHealth / 100)
+                ellipsoid(player + SIMD3(0, 1.42, 0), SIMD3(barWidth, 0.035, 0.035), SIMD4(0.12, 0.78, 1, 1))
+            }
         }
         if enemyAlive {
             humanoid(enemy, hostile: true, health: enemyHealth, stunned: enemyStunned)
@@ -441,6 +471,102 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             ellipsoid(SIMD3(0, 2.9, -21.5), SIMD3(0.42, 0.12, 0.42), SIMD4(0.18, 0.9, 1.0, 1))
         }
         return out
+    }
+
+
+    private func loadImportedPlayerIfNeeded() {
+        let now = CACurrentMediaTime()
+        guard now - lastCharacterScanTime >= 1.0 else { return }
+        lastCharacterScanTime = now
+
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let folder = documents.appendingPathComponent("Characters", isDirectory: true)
+        guard let files = try? FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let supported = files.filter { ["usdz", "usd", "obj"].contains($0.pathExtension.lowercased()) }
+        let newest = supported.max {
+            let first = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            let second = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            return first < second
+        }
+        guard let url = newest, url != importedPlayerURL else { return }
+
+        do {
+            let allocator = MTKMeshBufferAllocator(device: device)
+            let descriptor = MDLVertexDescriptor()
+            descriptor.attributes[0] = MDLVertexAttribute(
+                name: MDLVertexAttributePosition,
+                format: .float3,
+                offset: 0,
+                bufferIndex: 0
+            )
+            descriptor.layouts[0] = MDLVertexBufferLayout(stride: MemoryLayout<SIMD3<Float>>.stride)
+            let asset = MDLAsset(url: url, vertexDescriptor: descriptor, bufferAllocator: allocator)
+            let sourceMeshes = asset.childObjects(of: MDLMesh.self).compactMap { $0 as? MDLMesh }
+            guard !sourceMeshes.isEmpty else { return }
+
+            let meshes = try sourceMeshes.map { try MTKMesh(mesh: $0, device: device) }
+            var minimum = SIMD3<Float>(repeating: Float.greatestFiniteMagnitude)
+            var maximum = SIMD3<Float>(repeating: -Float.greatestFiniteMagnitude)
+            for mesh in sourceMeshes {
+                let bounds = mesh.boundingBox
+                minimum = simd_min(minimum, bounds.minBounds)
+                maximum = simd_max(maximum, bounds.maxBounds)
+            }
+            guard maximum.y > minimum.y else { return }
+            importedPlayerMeshes = meshes
+            importedPlayerBoundsMin = minimum
+            importedPlayerBoundsMax = maximum
+            importedPlayerURL = url
+        } catch {
+            importedPlayerMeshes = []
+            importedPlayerURL = nil
+        }
+    }
+
+    private func drawImportedPlayer(encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4) {
+        let height = max(0.001, importedPlayerBoundsMax.y - importedPlayerBoundsMin.y)
+        let scale = 1.8 / height
+        let centerX = (importedPlayerBoundsMin.x + importedPlayerBoundsMax.x) * 0.5
+        let centerZ = (importedPlayerBoundsMin.z + importedPlayerBoundsMax.z) * 0.5
+        let modelMatrix = simd_float4x4(columns: (
+            SIMD4<Float>(scale, 0, 0, 0),
+            SIMD4<Float>(0, scale, 0, 0),
+            SIMD4<Float>(0, 0, scale, 0),
+            SIMD4<Float>(
+                playerPosition.x - centerX * scale,
+                playerPosition.y - importedPlayerBoundsMin.y * scale,
+                playerPosition.z - centerZ * scale,
+                1
+            )
+        ))
+        var uniforms = ModelUniforms(
+            viewProjection: viewProjection,
+            modelMatrix: modelMatrix,
+            color: SIMD4<Float>(0.82, 0.88, 0.96, 1)
+        )
+        encoder.setRenderPipelineState(modelPipeline)
+        encoder.setDepthStencilState(depthState)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<ModelUniforms>.stride, index: 1)
+
+        for mesh in importedPlayerMeshes {
+            for (index, vertexBuffer) in mesh.vertexBuffers.enumerated() {
+                encoder.setVertexBuffer(vertexBuffer.buffer, offset: vertexBuffer.offset, index: index)
+            }
+            for submesh in mesh.submeshes {
+                encoder.drawIndexedPrimitives(
+                    type: submesh.primitiveType,
+                    indexCount: submesh.indexCount,
+                    indexType: submesh.indexType,
+                    indexBuffer: submesh.indexBuffer.buffer,
+                    indexBufferOffset: submesh.indexBuffer.offset
+                )
+            }
+        }
     }
 
     private static func makeRelayArchitecture() -> [Vertex] {
