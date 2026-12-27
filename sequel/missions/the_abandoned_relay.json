@@ -2,42 +2,282 @@
   "schema_version": 1,
   "id": "the_abandoned_relay",
   "title": "The Abandoned Relay",
-  "chapter": "Prologue",
+  "chapter": "Chapter 1 — Dead Signal",
+  "synopsis": "Cade Katarn tracks a burst transmission to an abandoned Imperial communications station. A Remnant cell has reactivated the relay and is preparing to transmit the location of a hidden Jedi refuge.",
+  "briefing": {
+    "speaker": "Cade Katarn",
+    "text": "That signal didn't come from an empty station. Someone's using this relay. Find the control room, cut the transmission, and get out before reinforcements arrive."
+  },
   "location": {
     "id": "industrial_relay",
-    "description": "A compact, original industrial communications station.",
-    "environment_profile": "industrial_interior"
+    "description": "Three connected sectors: entry checkpoint, security hall and elevated relay core.",
+    "environment_profile": "imperial_industrial_interior",
+    "map": "sequel/maps/the_abandoned_relay"
   },
   "player": {
+    "character": "cade_katarn",
     "spawn": "relay_entry",
-    "required_actions": ["move", "look", "jump", "saber_attack", "force_push"]
+    "required_actions": [
+      "move",
+      "look",
+      "jump",
+      "saber_attack",
+      "force_push",
+      "interact"
+    ]
   },
   "objectives": [
-    {"id": "reach_relay", "type": "reach_marker", "target": "relay_control_room", "completion_text": "Reach the relay control room."},
-    {"id": "defeat_guard", "type": "defeat_all_enemies", "target_group": "relay_security", "completion_text": "Defeat the security guard."},
-    {"id": "leave_station", "type": "reach_marker", "target": "relay_exit", "completion_text": "Exit the relay station."}
+    {
+      "id": "infiltrate",
+      "type": "reach_marker",
+      "target": "relay_entry",
+      "completion_text": "Enter the abandoned relay."
+    },
+    {
+      "id": "clear_checkpoint",
+      "type": "defeat_all_enemies",
+      "target_group": "relay_security_wave_1",
+      "completion_text": "Clear the security checkpoint."
+    },
+    {
+      "id": "reach_control",
+      "type": "reach_marker",
+      "target": "relay_control_room",
+      "completion_text": "Push through the security hall to the relay control room."
+    },
+    {
+      "id": "stop_transmission",
+      "type": "interact",
+      "target": "relay_control_terminal",
+      "completion_text": "Disable the outgoing transmission."
+    },
+    {
+      "id": "defeat_commander",
+      "type": "defeat_all_enemies",
+      "target_group": "relay_commander",
+      "completion_text": "Defeat the Reborn commander."
+    },
+    {
+      "id": "escape",
+      "type": "reach_marker",
+      "target": "relay_exit",
+      "completion_text": "Escape the relay before the station locks down."
+    }
   ],
-  "encounters": [{
-    "id": "relay_security",
-    "enemy_archetype": "security_guard",
-    "spawn_marker": "guard_post",
-    "count": 1,
-    "abilities": ["melee", "block"],
-    "states": ["idle", "alert", "approach", "attack", "recover", "stagger", "defeated"],
-    "transitions": [
-      ["idle", "alert"], ["alert", "approach"], ["approach", "attack"],
-      ["attack", "recover"], ["recover", "approach"], ["approach", "stagger"],
-      ["attack", "stagger"], ["stagger", "approach"], ["recover", "defeated"],
-      ["stagger", "defeated"]
-    ]
-  }],
-  "force_abilities": [{
-    "id": "force_push",
-    "input_action": "force_push",
-    "effect": "apply_impulse",
-    "target_filter": ["enemy", "physics_object"],
-    "cooldown_seconds": 2.0
-  }],
-  "exit": {"marker": "relay_exit", "requires_objectives_complete": true, "completion_state": "mission_complete"},
-  "save_checkpoint": "mission_complete"
+  "encounters": [
+    {
+      "id": "relay_security_wave_1",
+      "enemy_archetype": "imperial_security",
+      "spawn_marker": "relay_security_wave_1",
+      "count": 2,
+      "abilities": [
+        "blaster",
+        "melee",
+        "block"
+      ],
+      "states": [
+        "idle",
+        "alert",
+        "approach",
+        "attack",
+        "recover",
+        "stagger",
+        "defeated"
+      ],
+      "transitions": [
+        [
+          "idle",
+          "alert"
+        ],
+        [
+          "alert",
+          "approach"
+        ],
+        [
+          "approach",
+          "attack"
+        ],
+        [
+          "attack",
+          "recover"
+        ],
+        [
+          "recover",
+          "approach"
+        ],
+        [
+          "attack",
+          "stagger"
+        ],
+        [
+          "stagger",
+          "approach"
+        ],
+        [
+          "stagger",
+          "defeated"
+        ]
+      ]
+    },
+    {
+      "id": "relay_security_wave_2",
+      "enemy_archetype": "reborn_guard",
+      "spawn_marker": "relay_security_wave_2",
+      "count": 2,
+      "abilities": [
+        "lightsaber",
+        "block",
+        "force_push"
+      ],
+      "states": [
+        "idle",
+        "alert",
+        "approach",
+        "attack",
+        "recover",
+        "stagger",
+        "defeated"
+      ],
+      "transitions": [
+        [
+          "idle",
+          "alert"
+        ],
+        [
+          "alert",
+          "approach"
+        ],
+        [
+          "approach",
+          "attack"
+        ],
+        [
+          "attack",
+          "recover"
+        ],
+        [
+          "recover",
+          "approach"
+        ],
+        [
+          "attack",
+          "stagger"
+        ],
+        [
+          "stagger",
+          "approach"
+        ],
+        [
+          "stagger",
+          "defeated"
+        ]
+      ]
+    },
+    {
+      "id": "relay_commander",
+      "enemy_archetype": "reborn_dual_wield_commander",
+      "spawn_marker": "relay_commander",
+      "count": 1,
+      "abilities": [
+        "dual_saber",
+        "block",
+        "force_push",
+        "force_pull"
+      ],
+      "states": [
+        "idle",
+        "alert",
+        "approach",
+        "attack",
+        "recover",
+        "stagger",
+        "defeated"
+      ],
+      "transitions": [
+        [
+          "idle",
+          "alert"
+        ],
+        [
+          "alert",
+          "approach"
+        ],
+        [
+          "approach",
+          "attack"
+        ],
+        [
+          "attack",
+          "recover"
+        ],
+        [
+          "recover",
+          "approach"
+        ],
+        [
+          "attack",
+          "stagger"
+        ],
+        [
+          "stagger",
+          "approach"
+        ],
+        [
+          "stagger",
+          "defeated"
+        ]
+      ]
+    }
+  ],
+  "force_abilities": [
+    {
+      "id": "force_push",
+      "input_action": "force_push",
+      "effect": "apply_impulse",
+      "target_filter": [
+        "enemy",
+        "physics_object"
+      ],
+      "cooldown_seconds": 2
+    }
+  ],
+  "mission_events": [
+    {
+      "trigger": "mission_start",
+      "type": "radio_dialogue",
+      "speaker": "Cade Katarn",
+      "text": "That signal didn't come from an empty station. Someone's using this relay."
+    },
+    {
+      "trigger": "relay_security_wave_1_defeated",
+      "type": "objective_update",
+      "objective": "reach_control"
+    },
+    {
+      "trigger": "relay_control_terminal_activated",
+      "type": "radio_dialogue",
+      "speaker": "Cade Katarn",
+      "text": "Transmission is dead. Now where's the signal coming from?"
+    },
+    {
+      "trigger": "relay_commander_defeated",
+      "type": "objective_update",
+      "objective": "escape"
+    },
+    {
+      "trigger": "mission_complete",
+      "type": "mission_summary",
+      "text": "Cade stops the transmission and escapes with a fragment of the relay's navigation data."
+    }
+  ],
+  "exit": {
+    "marker": "relay_exit",
+    "requires_objectives_complete": true,
+    "completion_state": "mission_complete"
+  },
+  "save_checkpoint": "after_relay_security_wave_1",
+  "rewards": {
+    "unlocked_force_ability": "force_push",
+    "story_flag": "relay_coordinates_recovered"
+  }
 }
