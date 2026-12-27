@@ -39,6 +39,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var lastForcePulse = 0
     private var attackFlash = 0.0
     private var forceFlash = 0.0
+    private var controllerJumpWasPressed = false
+    private var controllerAttackWasPressed = false
+    private var controllerForceWasPressed = false
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -127,13 +130,35 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if let pad = GCController.controllers().first?.extendedGamepad {
             let stick = pad.leftThumbstick
             input = SIMD2<Float>(stick.xAxis.value, -stick.yAxis.value)
-            if pad.buttonA.isPressed, grounded { verticalVelocity = 6.2; grounded = false }
-            if pad.buttonX.isPressed { attackFlash = 0.08 }
-            if pad.buttonY.isPressed { forceFlash = 0.08 }
+            let jumpPressed = pad.buttonA.isPressed
+            if jumpPressed && !controllerJumpWasPressed && grounded { verticalVelocity = 6.2; grounded = false }
+            controllerJumpWasPressed = jumpPressed
+            let attackPressed = pad.buttonX.isPressed
+            if attackPressed && !controllerAttackWasPressed {
+                attackFlash = 0.22
+                if simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
+                    enemyHealth = max(0, enemyHealth - 34)
+                    enemyStun = 0.7
+                }
+            }
+            controllerAttackWasPressed = attackPressed
+            let forcePressed = pad.buttonY.isPressed
+            if forcePressed && !controllerForceWasPressed {
+                forceFlash = 0.45
+                let away = enemyPosition - playerPosition
+                if simd_length(away) < 8 && enemyHealth > 0 {
+                    enemyPosition += simd_normalize(away) * 3.0
+                    enemyStun = 1.1
+                    enemyHealth = max(0, enemyHealth - 18)
+                }
+            }
+            controllerForceWasPressed = forcePressed
         }
         let wish = right * input.x + forward * -input.y
         if simd_length_squared(wish) > 0.001 {
             playerPosition += simd_normalize(wish) * (4.0 * dt)
+            playerPosition.x = min(10.2, max(-10.2, playerPosition.x))
+            playerPosition.z = min(23.0, max(-23.0, playerPosition.z))
         }
         if enemyHealth > 0 {
             enemyStun = max(0, enemyStun - dt)
