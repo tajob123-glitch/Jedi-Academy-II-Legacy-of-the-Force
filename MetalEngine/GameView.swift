@@ -307,6 +307,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
         private var lastDodge = 0
         private var lastReloadToken = -1
         private var actionGeneration = 0
+        private var latestMovement = CGSize.zero
 
         func loadCharacterIfNeeded() {
             guard let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
@@ -390,6 +391,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
 
         func update(movement: CGSize, jump: Int, attack: Int, force: Int,
                     dodge: Int, reloadToken: Int) {
+            latestMovement = movement
             if reloadToken != lastReloadToken {
                 lastReloadToken = reloadToken
                 loadCharacterIfNeeded()
@@ -397,22 +399,26 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
             if jump != lastJump {
                 lastJump = jump
                 playFirst(matching: ["jump takeoff", "jump"])
-                returnToMovement(after: 0.55, movement: movement)
+                returnToMovement(after: 0.55)
+                return
             }
             if attack != lastAttack {
                 lastAttack = attack
                 playFirst(matching: ["sword combo a", "sword slash", "sword lunge"])
-                returnToMovement(after: 0.85, movement: movement)
+                returnToMovement(after: 0.85)
+                return
             }
             if force != lastForce {
                 lastForce = force
                 playFirst(matching: ["spell charge", "force"])
-                returnToMovement(after: 0.75, movement: movement)
+                returnToMovement(after: 0.75)
+                return
             }
             if dodge != lastDodge {
                 lastDodge = dodge
                 playFirst(matching: ["forward roll", "sword dash"])
-                returnToMovement(after: 0.7, movement: movement)
+                returnToMovement(after: 0.7)
+                return
             }
             let strength = min(1, hypot(movement.width, movement.height) / 38)
             let state = strength < 0.12 ? "idle" : (strength > 0.82 ? "sprint" : (strength > 0.38 ? "jog" : "walk"))
@@ -432,11 +438,11 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
             player.play()
         }
 
-        private func returnToMovement(after delay: Double, movement: CGSize) {
+        private func returnToMovement(after delay: Double) {
             let generation = actionGeneration
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 guard let self, self.actionGeneration == generation else { return }
-                let strength = min(1, hypot(movement.width, movement.height) / 38)
+                let strength = min(1, hypot(self.latestMovement.width, self.latestMovement.height) / 38)
                 let state = strength < 0.12 ? "idle" : (strength > 0.82 ? "sprint" : (strength > 0.38 ? "jog" : "walk"))
                 self.lastMovementState = state
                 self.playFirst(matching: [state])
