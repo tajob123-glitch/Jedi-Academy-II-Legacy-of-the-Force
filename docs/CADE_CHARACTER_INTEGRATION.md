@@ -17,11 +17,12 @@ Creator credit requested in the accompanying text file:
 
 ## Current implementation status
 
-- The iOS character picker now accepts the .glb and .gltf extensions.
-- The automatic Documents/Characters scan recognizes GLB/GLTF file extensions.
-- The current loader still uses Model I/O. Extension recognition does not prove that Model I/O can decode this GLB, preserve its skin, or expose its animation clips.
-- The current Metal draw path is static position-only geometry. It does not yet animate Cade.
-- The existing skinning shader and CPU pose-controller foundations must be connected to a real glTF importer and GPU draw call.
+- The iOS picker accepts GLB/GLTF and copies the selected file into Documents/Characters.
+- GLTFKit2 is linked as a Swift Package dependency for glTF 2.0 parsing.
+- A transparent SceneKit overlay loads the newest GLB/GLTF, scales the character to 1.8 m and attaches the supplied animation players.
+- Movement selects Idle, Walk, Jog or Sprint. Action buttons select Jump Takeoff, Sword Combo A, Spell Charge and Forward Roll when those clips exist.
+- Metal continues to run the existing world, movement, enemy AI, combat and mission logic. The SceneKit character overlay is screen-centred and does not yet share Metal depth or world-space occlusion.
+- The static Metal importer is retained for USD/USDZ/OBJ-style assets; it no longer attempts to decode GLB/GLTF.
 
 ## Required next steps
 
