@@ -483,7 +483,7 @@
 "targetname" "relay_shutdown_print"
 "target" "relay_commander"
 "origin" "1664 768 160"
-
+}
 {
 "classname" "target_counter"
 "targetname" "relay_wave1_counter"
