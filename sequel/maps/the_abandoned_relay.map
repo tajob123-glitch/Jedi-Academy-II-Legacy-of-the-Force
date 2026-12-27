@@ -3,80 +3,376 @@
 "message" "The Abandoned Relay"
 "music" "music/academy"
 {
-  ( 0 0 0 ) ( 0 0 16 ) ( 0 640 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 768 0 0 ) ( 768 640 0 ) ( 768 640 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 0 ) ( 768 0 0 ) ( 768 0 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 640 0 ) ( 0 640 16 ) ( 768 640 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 0 ) ( 0 640 0 ) ( 768 640 0 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 16 ) ( 768 0 16 ) ( 768 640 16 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 0 0 0 ) ( 0 0 32 ) ( 0 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 2048 0 0 ) ( 2048 1536 0 ) ( 2048 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 0 0 0 ) ( 2048 0 0 ) ( 2048 0 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 0 1536 0 ) ( 0 1536 32 ) ( 2048 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 0 0 0 ) ( 0 1536 0 ) ( 2048 1536 0 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 0 0 32 ) ( 2048 0 32 ) ( 2048 1536 32 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 0 0 256 ) ( 0 0 272 ) ( 0 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 768 0 256 ) ( 768 16 256 ) ( 768 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 256 ) ( 768 0 256 ) ( 768 0 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 16 256 ) ( 0 16 272 ) ( 768 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 256 ) ( 0 16 256 ) ( 768 16 256 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 0 272 ) ( 768 0 272 ) ( 768 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 0 0 32 ) ( 0 0 448 ) ( 0 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 0 32 ) ( 32 1536 32 ) ( 32 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 0 0 32 ) ( 32 0 32 ) ( 32 0 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 0 1536 32 ) ( 0 1536 448 ) ( 32 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 0 0 32 ) ( 0 1536 32 ) ( 32 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 0 0 448 ) ( 32 0 448 ) ( 32 1536 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 0 624 16 ) ( 0 624 272 ) ( 0 640 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 768 624 16 ) ( 768 640 16 ) ( 768 640 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 624 16 ) ( 768 624 16 ) ( 768 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 640 16 ) ( 0 640 272 ) ( 768 640 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 624 16 ) ( 0 640 16 ) ( 768 640 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 624 272 ) ( 768 624 272 ) ( 768 640 272 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 2016 0 32 ) ( 2016 0 448 ) ( 2016 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2048 0 32 ) ( 2048 1536 32 ) ( 2048 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2016 0 32 ) ( 2048 0 32 ) ( 2048 0 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2016 1536 32 ) ( 2016 1536 448 ) ( 2048 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2016 0 32 ) ( 2016 1536 32 ) ( 2048 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 2016 0 448 ) ( 2048 0 448 ) ( 2048 1536 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 0 16 16 ) ( 0 16 272 ) ( 0 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 16 16 16 ) ( 16 624 16 ) ( 16 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 16 16 ) ( 16 16 16 ) ( 16 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 624 16 ) ( 0 624 272 ) ( 16 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 16 16 ) ( 0 624 16 ) ( 16 624 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 0 16 272 ) ( 16 16 272 ) ( 16 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 32 0 32 ) ( 32 0 448 ) ( 32 32 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2016 0 32 ) ( 2016 32 32 ) ( 2016 32 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 0 32 ) ( 2016 0 32 ) ( 2016 0 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 32 32 ) ( 32 32 448 ) ( 2016 32 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 0 32 ) ( 32 32 32 ) ( 2016 32 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 32 0 448 ) ( 2016 0 448 ) ( 2016 32 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 752 16 16 ) ( 752 16 272 ) ( 752 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 768 16 16 ) ( 768 624 16 ) ( 768 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 752 16 16 ) ( 768 16 16 ) ( 768 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 752 624 16 ) ( 752 624 272 ) ( 768 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 752 16 16 ) ( 752 624 16 ) ( 768 624 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 752 16 272 ) ( 768 16 272 ) ( 768 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 32 1504 32 ) ( 32 1504 448 ) ( 32 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 2016 1504 32 ) ( 2016 1536 32 ) ( 2016 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 1504 32 ) ( 2016 1504 32 ) ( 2016 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 1536 32 ) ( 32 1536 448 ) ( 2016 1536 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 32 1504 32 ) ( 32 1536 32 ) ( 2016 1536 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 32 1504 448 ) ( 2016 1504 448 ) ( 2016 1536 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 16 16 256 ) ( 16 16 272 ) ( 16 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 752 16 256 ) ( 752 624 256 ) ( 752 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 16 16 256 ) ( 752 16 256 ) ( 752 16 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 16 624 256 ) ( 16 624 272 ) ( 752 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 16 16 256 ) ( 16 624 256 ) ( 752 624 256 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 16 16 272 ) ( 752 16 272 ) ( 752 624 272 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 32 32 448 ) ( 32 32 480 ) ( 32 1504 480 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 2016 32 448 ) ( 2016 1504 448 ) ( 2016 1504 480 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 32 32 448 ) ( 2016 32 448 ) ( 2016 32 480 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 32 1504 448 ) ( 32 1504 480 ) ( 2016 1504 480 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 32 32 448 ) ( 32 1504 448 ) ( 2016 1504 448 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 32 32 480 ) ( 2016 32 480 ) ( 2016 1504 480 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 256 16 16 ) ( 256 16 208 ) ( 256 480 208 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 272 16 16 ) ( 272 480 16 ) ( 272 480 208 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 256 16 16 ) ( 272 16 16 ) ( 272 16 208 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 256 480 16 ) ( 256 480 208 ) ( 272 480 208 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 256 16 16 ) ( 256 480 16 ) ( 272 480 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 256 16 208 ) ( 272 16 208 ) ( 272 480 208 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 640 32 32 ) ( 640 32 448 ) ( 640 600 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 672 32 32 ) ( 672 600 32 ) ( 672 600 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 32 32 ) ( 672 32 32 ) ( 672 32 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 600 32 ) ( 640 600 448 ) ( 672 600 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 32 32 ) ( 640 600 32 ) ( 672 600 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 640 32 448 ) ( 672 32 448 ) ( 672 600 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 {
-  ( 496 160 16 ) ( 496 160 48 ) ( 496 480 48 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 512 160 16 ) ( 512 480 16 ) ( 512 480 48 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 496 160 16 ) ( 512 160 16 ) ( 512 160 48 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 496 480 16 ) ( 496 480 48 ) ( 512 480 48 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 496 160 16 ) ( 496 480 16 ) ( 512 480 16 ) textures/common/white 0 0 0 1 1 0 0 0
-  ( 496 160 48 ) ( 512 160 48 ) ( 512 480 48 ) textures/common/white 0 0 0 1 1 0 0 0
+  ( 640 936 32 ) ( 640 936 448 ) ( 640 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 672 936 32 ) ( 672 1504 32 ) ( 672 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 936 32 ) ( 672 936 32 ) ( 672 936 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 1504 32 ) ( 640 1504 448 ) ( 672 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 640 936 32 ) ( 640 1504 32 ) ( 672 1504 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 640 936 448 ) ( 672 936 448 ) ( 672 1504 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1280 32 32 ) ( 1280 32 448 ) ( 1280 560 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1312 32 32 ) ( 1312 560 32 ) ( 1312 560 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 32 32 ) ( 1312 32 32 ) ( 1312 32 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 560 32 ) ( 1280 560 448 ) ( 1312 560 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 32 32 ) ( 1280 560 32 ) ( 1312 560 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1280 32 448 ) ( 1312 32 448 ) ( 1312 560 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1280 976 32 ) ( 1280 976 448 ) ( 1280 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1312 976 32 ) ( 1312 1504 32 ) ( 1312 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 976 32 ) ( 1312 976 32 ) ( 1312 976 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 1504 32 ) ( 1280 1504 448 ) ( 1312 1504 448 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1280 976 32 ) ( 1280 1504 32 ) ( 1312 1504 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1280 976 448 ) ( 1312 976 448 ) ( 1312 1504 448 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 160 160 32 ) ( 160 160 416 ) ( 160 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 208 160 32 ) ( 208 208 32 ) ( 208 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 160 32 ) ( 208 160 32 ) ( 208 160 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 208 32 ) ( 160 208 416 ) ( 208 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 160 32 ) ( 160 208 32 ) ( 208 208 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 160 160 416 ) ( 208 160 416 ) ( 208 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 160 1376 32 ) ( 160 1376 416 ) ( 160 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 208 1376 32 ) ( 208 1424 32 ) ( 208 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 1376 32 ) ( 208 1376 32 ) ( 208 1376 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 1424 32 ) ( 160 1424 416 ) ( 208 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 160 1376 32 ) ( 160 1424 32 ) ( 208 1424 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 160 1376 416 ) ( 208 1376 416 ) ( 208 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 512 160 32 ) ( 512 160 416 ) ( 512 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 560 160 32 ) ( 560 208 32 ) ( 560 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 160 32 ) ( 560 160 32 ) ( 560 160 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 208 32 ) ( 512 208 416 ) ( 560 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 160 32 ) ( 512 208 32 ) ( 560 208 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 512 160 416 ) ( 560 160 416 ) ( 560 208 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 512 1376 32 ) ( 512 1376 416 ) ( 512 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 560 1376 32 ) ( 560 1424 32 ) ( 560 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 1376 32 ) ( 560 1376 32 ) ( 560 1376 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 1424 32 ) ( 512 1424 416 ) ( 560 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 512 1376 32 ) ( 512 1424 32 ) ( 560 1424 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 512 1376 416 ) ( 560 1376 416 ) ( 560 1424 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 800 192 32 ) ( 800 192 416 ) ( 800 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 856 192 32 ) ( 856 248 32 ) ( 856 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 192 32 ) ( 856 192 32 ) ( 856 192 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 248 32 ) ( 800 248 416 ) ( 856 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 192 32 ) ( 800 248 32 ) ( 856 248 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 800 192 416 ) ( 856 192 416 ) ( 856 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 800 1344 32 ) ( 800 1344 416 ) ( 800 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 856 1344 32 ) ( 856 1400 32 ) ( 856 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 1344 32 ) ( 856 1344 32 ) ( 856 1344 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 1400 32 ) ( 800 1400 416 ) ( 856 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 800 1344 32 ) ( 800 1400 32 ) ( 856 1400 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 800 1344 416 ) ( 856 1344 416 ) ( 856 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1120 192 32 ) ( 1120 192 416 ) ( 1120 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1176 192 32 ) ( 1176 248 32 ) ( 1176 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 192 32 ) ( 1176 192 32 ) ( 1176 192 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 248 32 ) ( 1120 248 416 ) ( 1176 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 192 32 ) ( 1120 248 32 ) ( 1176 248 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1120 192 416 ) ( 1176 192 416 ) ( 1176 248 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1120 1344 32 ) ( 1120 1344 416 ) ( 1120 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1176 1344 32 ) ( 1176 1400 32 ) ( 1176 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 1344 32 ) ( 1176 1344 32 ) ( 1176 1344 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 1400 32 ) ( 1120 1400 416 ) ( 1176 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1120 1344 32 ) ( 1120 1400 32 ) ( 1176 1400 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1120 1344 416 ) ( 1176 1344 416 ) ( 1176 1400 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 720 320 32 ) ( 720 320 104 ) ( 720 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 864 320 32 ) ( 864 480 32 ) ( 864 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 320 32 ) ( 864 320 32 ) ( 864 320 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 480 32 ) ( 720 480 104 ) ( 864 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 320 32 ) ( 720 480 32 ) ( 864 480 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 720 320 104 ) ( 864 320 104 ) ( 864 480 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 720 1056 32 ) ( 720 1056 104 ) ( 720 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 864 1056 32 ) ( 864 1216 32 ) ( 864 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 1056 32 ) ( 864 1056 32 ) ( 864 1056 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 1216 32 ) ( 720 1216 104 ) ( 864 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 720 1056 32 ) ( 720 1216 32 ) ( 864 1216 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 720 1056 104 ) ( 864 1056 104 ) ( 864 1216 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1040 320 32 ) ( 1040 320 104 ) ( 1040 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1184 320 32 ) ( 1184 480 32 ) ( 1184 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 320 32 ) ( 1184 320 32 ) ( 1184 320 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 480 32 ) ( 1040 480 104 ) ( 1184 480 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 320 32 ) ( 1040 480 32 ) ( 1184 480 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1040 320 104 ) ( 1184 320 104 ) ( 1184 480 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1040 1056 32 ) ( 1040 1056 104 ) ( 1040 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1184 1056 32 ) ( 1184 1216 32 ) ( 1184 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 1056 32 ) ( 1184 1056 32 ) ( 1184 1056 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 1216 32 ) ( 1040 1216 104 ) ( 1184 1216 104 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1040 1056 32 ) ( 1040 1216 32 ) ( 1184 1216 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1040 1056 104 ) ( 1184 1056 104 ) ( 1184 1216 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1424 544 32 ) ( 1424 544 64 ) ( 1424 992 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1840 544 32 ) ( 1840 992 32 ) ( 1840 992 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1424 544 32 ) ( 1840 544 32 ) ( 1840 544 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1424 992 32 ) ( 1424 992 64 ) ( 1840 992 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1424 544 32 ) ( 1424 992 32 ) ( 1840 992 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1424 544 64 ) ( 1840 544 64 ) ( 1840 992 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1520 640 64 ) ( 1520 640 128 ) ( 1520 896 128 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1744 640 64 ) ( 1744 896 64 ) ( 1744 896 128 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1520 640 64 ) ( 1744 640 64 ) ( 1744 640 128 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1520 896 64 ) ( 1520 896 128 ) ( 1744 896 128 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1520 640 64 ) ( 1520 896 64 ) ( 1744 896 64 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1520 640 128 ) ( 1744 640 128 ) ( 1744 896 128 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1456 608 32 ) ( 1456 608 192 ) ( 1456 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1504 608 32 ) ( 1504 928 32 ) ( 1504 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1456 608 32 ) ( 1504 608 32 ) ( 1504 608 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1456 928 32 ) ( 1456 928 192 ) ( 1504 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1456 608 32 ) ( 1456 928 32 ) ( 1504 928 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1456 608 192 ) ( 1504 608 192 ) ( 1504 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1760 608 32 ) ( 1760 608 192 ) ( 1760 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1808 608 32 ) ( 1808 928 32 ) ( 1808 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1760 608 32 ) ( 1808 608 32 ) ( 1808 608 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1760 928 32 ) ( 1760 928 192 ) ( 1808 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1760 608 32 ) ( 1760 928 32 ) ( 1808 928 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1760 608 192 ) ( 1808 608 192 ) ( 1808 928 192 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1376 192 32 ) ( 1376 192 416 ) ( 1376 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1424 192 32 ) ( 1424 240 32 ) ( 1424 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 192 32 ) ( 1424 192 32 ) ( 1424 192 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 240 32 ) ( 1376 240 416 ) ( 1424 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 192 32 ) ( 1376 240 32 ) ( 1424 240 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1376 192 416 ) ( 1424 192 416 ) ( 1424 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1376 1344 32 ) ( 1376 1344 416 ) ( 1376 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1424 1344 32 ) ( 1424 1392 32 ) ( 1424 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 1344 32 ) ( 1424 1344 32 ) ( 1424 1344 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 1392 32 ) ( 1376 1392 416 ) ( 1424 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1376 1344 32 ) ( 1376 1392 32 ) ( 1424 1392 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1376 1344 416 ) ( 1424 1344 416 ) ( 1424 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1904 192 32 ) ( 1904 192 416 ) ( 1904 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1952 192 32 ) ( 1952 240 32 ) ( 1952 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 192 32 ) ( 1952 192 32 ) ( 1952 192 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 240 32 ) ( 1904 240 416 ) ( 1952 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 192 32 ) ( 1904 240 32 ) ( 1952 240 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1904 192 416 ) ( 1952 192 416 ) ( 1952 240 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1904 1344 32 ) ( 1904 1344 416 ) ( 1904 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1952 1344 32 ) ( 1952 1392 32 ) ( 1952 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 1344 32 ) ( 1952 1344 32 ) ( 1952 1344 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 1392 32 ) ( 1904 1392 416 ) ( 1952 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1904 1344 32 ) ( 1904 1392 32 ) ( 1952 1392 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1904 1344 416 ) ( 1952 1344 416 ) ( 1952 1392 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 672 64 384 ) ( 672 64 416 ) ( 672 96 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 2016 64 384 ) ( 2016 96 384 ) ( 2016 96 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 64 384 ) ( 2016 64 384 ) ( 2016 64 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 96 384 ) ( 672 96 416 ) ( 2016 96 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 64 384 ) ( 672 96 384 ) ( 2016 96 384 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 672 64 416 ) ( 2016 64 416 ) ( 2016 96 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 672 1440 384 ) ( 672 1440 416 ) ( 672 1472 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 2016 1440 384 ) ( 2016 1472 384 ) ( 2016 1472 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 1440 384 ) ( 2016 1440 384 ) ( 2016 1440 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 1472 384 ) ( 672 1472 416 ) ( 2016 1472 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 672 1440 384 ) ( 672 1472 384 ) ( 2016 1472 384 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 672 1440 416 ) ( 2016 1440 416 ) ( 2016 1472 416 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1344 256 352 ) ( 1344 256 384 ) ( 1344 288 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1984 256 352 ) ( 1984 288 352 ) ( 1984 288 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 256 352 ) ( 1984 256 352 ) ( 1984 256 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 288 352 ) ( 1344 288 384 ) ( 1984 288 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 256 352 ) ( 1344 288 352 ) ( 1984 288 352 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1344 256 384 ) ( 1984 256 384 ) ( 1984 288 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1344 1248 352 ) ( 1344 1248 384 ) ( 1344 1280 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1984 1248 352 ) ( 1984 1280 352 ) ( 1984 1280 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 1248 352 ) ( 1984 1248 352 ) ( 1984 1248 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 1280 352 ) ( 1344 1280 384 ) ( 1984 1280 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+  ( 1344 1248 352 ) ( 1344 1280 352 ) ( 1984 1280 352 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1344 1248 384 ) ( 1984 1248 384 ) ( 1984 1280 384 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 96 448 32 ) ( 96 448 144 ) ( 96 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 192 448 32 ) ( 192 480 32 ) ( 192 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 448 32 ) ( 192 448 32 ) ( 192 448 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 480 32 ) ( 96 480 144 ) ( 192 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 448 32 ) ( 96 480 32 ) ( 192 480 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 96 448 144 ) ( 192 448 144 ) ( 192 480 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 96 960 32 ) ( 96 960 144 ) ( 96 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 192 960 32 ) ( 192 992 32 ) ( 192 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 960 32 ) ( 192 960 32 ) ( 192 960 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 992 32 ) ( 96 992 144 ) ( 192 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 96 960 32 ) ( 96 992 32 ) ( 192 992 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 96 960 144 ) ( 192 960 144 ) ( 192 992 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 912 448 32 ) ( 912 448 144 ) ( 912 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1008 448 32 ) ( 1008 480 32 ) ( 1008 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 448 32 ) ( 1008 448 32 ) ( 1008 448 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 480 32 ) ( 912 480 144 ) ( 1008 480 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 448 32 ) ( 912 480 32 ) ( 1008 480 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 912 448 144 ) ( 1008 448 144 ) ( 1008 480 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 912 960 32 ) ( 912 960 144 ) ( 912 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1008 960 32 ) ( 1008 992 32 ) ( 1008 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 960 32 ) ( 1008 960 32 ) ( 1008 960 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 992 32 ) ( 912 992 144 ) ( 1008 992 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 912 960 32 ) ( 912 992 32 ) ( 1008 992 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 912 960 144 ) ( 1008 960 144 ) ( 1008 992 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1568 384 32 ) ( 1568 384 144 ) ( 1568 416 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1664 384 32 ) ( 1664 416 32 ) ( 1664 416 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 384 32 ) ( 1664 384 32 ) ( 1664 384 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 416 32 ) ( 1568 416 144 ) ( 1664 416 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 384 32 ) ( 1568 416 32 ) ( 1664 416 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1568 384 144 ) ( 1664 384 144 ) ( 1664 416 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+{
+  ( 1568 1152 32 ) ( 1568 1152 144 ) ( 1568 1184 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1664 1152 32 ) ( 1664 1184 32 ) ( 1664 1184 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 1152 32 ) ( 1664 1152 32 ) ( 1664 1152 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 1184 32 ) ( 1568 1184 144 ) ( 1664 1184 144 ) textures/imperial/metaltechwall 0 0 0 1 1 0 0 0
+  ( 1568 1152 32 ) ( 1568 1184 32 ) ( 1664 1184 32 ) textures/imperial/metaltechfloor 0 0 0 1 1 0 0 0
+  ( 1568 1152 144 ) ( 1664 1152 144 ) ( 1664 1184 144 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
 }
 }
 {
 "classname" "info_player_start"
-"origin" "96 96 48"
+"origin" "160 768 48"
 "angle" "0"
 }
 {
 "classname" "NPC_spawner"
-"origin" "640 320 32"
+"origin" "960 768 40"
 "NPC_type" "human_merc"
+"count" "2"
+"wait" "0.5"
+"targetname" "relay_security_wave_1"
+}
+{
+"classname" "NPC_spawner"
+"origin" "1456 768 40"
+"NPC_type" "reborn"
+"count" "2"
+"wait" "0.5"
+"targetname" "relay_security_wave_2"
+}
+{
+"classname" "NPC_spawner"
+"origin" "1840 768 40"
+"NPC_type" "reborn_dual"
 "count" "1"
 "wait" "0.5"
-"targetname" "relay_guard_spawn"
+"targetname" "relay_commander"
+}
+{
+"classname" "light"
+"origin" "320 768 400"
+"light" "500"
+"_color" "0.55 0.72 1.0"
+}
+{
+"classname" "light"
+"origin" "960 768 400"
+"light" "550"
+"_color" "0.45 0.68 1.0"
+}
+{
+"classname" "light"
+"origin" "1664 768 400"
+"light" "700"
+"_color" "0.35 0.65 1.0"
+}
+{
+"classname" "light"
+"origin" "1920 1280 400"
+"light" "350"
+"_color" "1.0 0.35 0.18"
 }
