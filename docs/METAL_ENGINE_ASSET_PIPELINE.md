@@ -37,3 +37,17 @@ A Metal renderer compiling is not a playable game. The first playable build is n
 The native renderer now has a dedicated GPU vertex entry point, `skinned_vertex_main`, for four-weight linear-blend skinning. Its vertex contract is position, colour, four 16-bit joint indices and four float weights; its uniform contract carries a 96-matrix joint palette and the active joint count. Vertices with no valid influences fall back to their bind-pose position.
 
 This is the rendering foundation only: it is not yet wired into a character draw call or connected to an asset importer. The current repository contains no GLB, USDZ, FBX or other character model files, so there is no rigged Jedi asset to display yet. The CPU animation foundation now includes keyframe sampling, authored local rest transforms, inverse-bind palette generation, and a semantic state controller for idle, walk, run, jump, attack, hit and defeat. The controller advances clip time and cross-fades local joint transforms before building a skinning palette. Source clip names still need mapping to these semantic states. The next character-runtime steps are to import a real skinned mesh, rest transforms, inverse-bind data and clips; validate joint indices and weights; wire the dedicated skinned pipeline and draw call; then switch the player and guard draw calls to this pipeline. The procedural humanoid silhouettes are temporary placeholders and must be removed when those two character assets are integrated.
+
+
+## Using original Jedi Academy character assets
+
+The repository currently contains open-source game code and NPC definitions, but it does not contain the proprietary model archives or character meshes. The Metal renderer cannot load the game's native .pk3/.glm formats directly. Do not copy those copyrighted assets into this repository.
+
+For a character from a user's own Jedi Academy installation:
+
+1. Locate the game's base/assets*.pk3 archives (PK3 files are ZIP archives).
+2. Extract the chosen character's model files and referenced skins/shaders. NPC definitions in base/ext_data/npcs can help identify model and skin names.
+3. Convert the model in a desktop asset tool that understands Jedi Academy Ghoul2/GLM. Export a static USDZ first for an initial in-engine appearance check. Preserve the original rig and animation data separately; a static USDZ is not a substitute for the animated source.
+4. Place the converted character.usdz in the app's Documents/Characters directory. The Metal asset library can load a USD/USDZ character by name from that folder or the app bundle.
+
+The URL-based Model I/O loader supports USD/USDZ meshes from a selected location. It does not yet render them in the encounter, preserve Ghoul2 animation semantics, or import PK3/GLM directly. Animated import still needs a converter that exports joints, inverse-bind transforms, skin weights and clips for the Metal runtime.

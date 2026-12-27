@@ -726,16 +726,32 @@ struct CharacterAnimationController {
 /// retain their source skeletons and animation clips; this static mesh path is
 /// intended for environment modules and props.
 enum MetalAssetLibrary {
-    static func loadMeshes(named resource: String, device: MTLDevice) throws -> [MTKMesh] {
-        guard let url = Bundle.main.url(forResource: resource, withExtension: "usdz")
-                ?? Bundle.main.url(forResource: resource, withExtension: "usd") else {
-            throw AssetError.missingResource(resource)
+    /// Loads converted USD/USDZ character meshes from the app bundle or Documents/Characters.
+    /// Native Jedi Academy PK3/GLM files require conversion before Model I/O can read them.
+    static func loadCharacterMeshes(named resource: String, device: MTLDevice) throws -> [MTKMesh] {
+        var candidates: [URL] = []
+        for ext in ["usdz", "usd"] {
+            if let bundled = Bundle.main.url(forResource: resource, withExtension: ext) {
+                candidates.append(bundled)
+            }
         }
+        if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            let folder = documents.appendingPathComponent("Characters", isDirectory: true)
+            for ext in ["usdz", "usd"] {
+                let candidate = folder.appendingPathComponent(resource).appendingPathExtension(ext)
+                if FileManager.default.fileExists(atPath: candidate.path) { candidates.append(candidate) }
+            }
+        }
+        guard let url = candidates.first else { throw AssetError.missingResource(resource) }
+        return try loadMeshes(from: url, device: device)
+    }
+
+    static func loadMeshes(from url: URL, device: MTLDevice) throws -> [MTKMesh] {
         let allocator = MTKMeshBufferAllocator(device: device)
         let asset = MDLAsset(url: url, vertexDescriptor: nil, bufferAllocator: allocator)
         asset.loadTextures()
         let sourceMeshes = asset.childObjects(of: MDLMesh.self).compactMap { $0 as? MDLMesh }
-        guard !sourceMeshes.isEmpty else { throw AssetError.noMeshes(resource) }
+        guard !sourceMeshes.isEmpty else { throw AssetError.noMeshes(url.lastPathComponent) }
         return try sourceMeshes.map { try MTKMesh(mesh: $0, device: device) }
     }
 
@@ -745,7 +761,7 @@ enum MetalAssetLibrary {
 
         var errorDescription: String? {
             switch self {
-            case .missingResource(let name): return "Missing bundled USD asset: \(name)"
+            case .missingResource(let name): return "Missing converted character asset: \(name).usdz or \(name).usd in the app bundle or Documents/Characters."
             case .noMeshes(let name): return "USD asset contains no mesh objects: \(name)"
             }
         }
