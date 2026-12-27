@@ -260,7 +260,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 }
             }
         }
-        if enemyHealth <= 0 && playerHealth > 0 && !missionExtracted && playerPosition.z <= -21.5 && abs(playerPosition.x) <= 3.5 {
+        if enemyHealth <= 0 && playerHealth > 0 && !missionExtracted && playerPosition.z <= -21.5 && abs(playerPosition.x) <= 1.6 {
             missionExtracted = true
         }
         if !grounded {
@@ -356,6 +356,19 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 }
             }
         }
+        func floorRing(_ center: SIMD3<Float>, outer: Float, inner: Float, color: SIMD4<Float>) {
+            let segments = 48
+            for i in 0..<segments {
+                let a0 = Float(i) * 2 * .pi / Float(segments)
+                let a1 = Float(i + 1) * 2 * .pi / Float(segments)
+                let p0 = center + SIMD3(cos(a0) * outer, 0, sin(a0) * outer)
+                let p1 = center + SIMD3(cos(a1) * outer, 0, sin(a1) * outer)
+                let q0 = center + SIMD3(cos(a0) * inner, 0, sin(a0) * inner)
+                let q1 = center + SIMD3(cos(a1) * inner, 0, sin(a1) * inner)
+                out += [Vertex(position: p0, color: color), Vertex(position: p1, color: color), Vertex(position: q1, color: color),
+                        Vertex(position: p0, color: color), Vertex(position: q1, color: color), Vertex(position: q0, color: color)]
+            }
+        }
         func humanoid(_ root: SIMD3<Float>, hostile: Bool, health: Float, stunned: Bool) {
             let cloth = hostile ? SIMD4<Float>(0.34,0.075,0.055,1) : SIMD4<Float>(0.16,0.23,0.31,1)
             let armor = hostile ? SIMD4<Float>(0.16,0.12,0.12,1) : SIMD4<Float>(0.42,0.48,0.53,1)
@@ -387,7 +400,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         if extractionAvailable {
             // Cyan beacon marks the extraction point after the guard is defeated.
-            ellipsoid(SIMD3(0, 0.045, -21.5), SIMD3(1.45, 0.035, 1.0), SIMD4(0.04, 0.42, 0.58, 1))
+            floorRing(SIMD3(0, 0.055, -21.5), outer: 1.65, inner: 1.38, color: SIMD4(0.04, 0.62, 0.82, 1))
             ellipsoid(SIMD3(0, 1.55, -21.5), SIMD3(0.16, 1.25, 0.16), SIMD4(0.08, 0.78, 1.0, 1))
             ellipsoid(SIMD3(0, 2.9, -21.5), SIMD3(0.42, 0.12, 0.42), SIMD4(0.18, 0.9, 1.0, 1))
         }
