@@ -327,7 +327,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                     self.loadingURL = nil
                     guard status == .complete, let asset,
                           let view = self.view else {
-                        print("[CADE] GLB load failed: \\(error?.localizedDescription ?? "unknown error")")
+                        print("[CADE] GLB load failed: \(error?.localizedDescription ?? "unknown error")")
                         return
                     }
                     let source = GLTFSCNSceneSource(asset: asset)
@@ -376,12 +376,12 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                     for clip in source.animations {
                         let keyName = clip.name.lowercased()
                         clip.animationPlayer.animation.repeatCount =
-                            (keyName == "idle" || keyName == "walk" || keyName == "jog" || keyName == "sprint") ? .infinity : 1
+                            (keyName == "idle" || keyName == "walk" || keyName == "jog" || keyName == "sprint") ? CGFloat.infinity : 1
                         scene.rootNode.addAnimationPlayer(clip.animationPlayer, forKey: clip.name)
                         self.players[keyName] = clip.animationPlayer
                     }
                     self.loadedURL = url
-                    print("[CADE] Loaded \\(url.lastPathComponent): \\(self.players.count) animation clips")
+                    print("[CADE] Loaded \(url.lastPathComponent): \(self.players.count) animation clips")
                     self.playFirst(matching: ["idle"])
                 }
             }
