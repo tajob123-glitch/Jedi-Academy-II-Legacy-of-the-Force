@@ -1,4 +1,4 @@
-name: OpenJK mobile baseline validation
+name: OpenJK iOS build
 
 on:
   push:
@@ -13,38 +13,33 @@ permissions:
   contents: read
 
 jobs:
-  linux-single-player:
-    name: Build pinned OpenJK single-player baseline
-    runs-on: ubuntu-24.04
+  ios-single-player:
+    name: Build OpenJK single-player iOS app
+    runs-on: macos-26
     steps:
-      - name: Check out project and OpenJK submodule
+      - name: Check out project and pinned iOS engine
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Verify pinned upstream revision
+          fetch-depth: 0
+      - name: Select Xcode 26
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "26"
+      - name: Verify pinned iOS engine revision
         run: |
-          test -f engine/openjk/CMakeLists.txt
-          git -C engine/openjk rev-parse HEAD
-          test "$(git -C engine/openjk rev-parse HEAD)" = "e0d2d8ed1901bd274dfff43bfd8ec293e069714b"
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake git libjpeg-dev libpng-dev zlib1g-dev libsdl2-dev libgl1-mesa-dev
-      - name: Configure single-player targets
-        run: |
-          cmake -S engine/openjk -B build/openjk -DCMAKE_BUILD_TYPE=Release \
-            -DBuildMPEngine=OFF \
-            -DBuildMPRdVanilla=OFF \
-            -DBuildMPDed=OFF \
-            -DBuildMPGame=OFF \
-            -DBuildMPCGame=OFF \
-            -DBuildMPUI=OFF \
-            -DBuildMPRend2=OFF \
-            -DBuildSPEngine=ON \
-            -DBuildSPGame=ON \
-            -DBuildSPRdVanilla=ON \
-            -DBuildJK2SPEngine=OFF \
-            -DBuildJK2SPGame=OFF \
-            -DBuildJK2SPRdVanilla=OFF
-      - name: Build single-player targets
-        run: cmake --build build/openjk --parallel 2
+          test -f engine/openjk/scripts/build-ios.sh
+          test "$(git -C engine/openjk rev-parse HEAD)" = "16ccbb46f10faa5c5e4b4aac273d199d81853d19"
+      - name: Build unsigned iOS apps
+        working-directory: engine/openjk
+        run: scripts/build-ios.sh
+      - name: Verify iOS modules
+        working-directory: engine/openjk
+        run: scripts/ios/check-modules.sh build-ios all
+      - name: Upload unsigned iOS packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenJK-iOS-unsigned
+          path: engine/openjk/build-ios/dist/*
+          if-no-files-found: error
+          retention-days: 14

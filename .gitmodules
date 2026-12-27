@@ -1,3 +1,4 @@
 [submodule "engine/openjk"]
 	path = engine/openjk
-	url = https://github.com/JACoders/OpenJK.git
+	url = https://github.com/Nodman/OpenJK-iOS.git
+	branch = ios
