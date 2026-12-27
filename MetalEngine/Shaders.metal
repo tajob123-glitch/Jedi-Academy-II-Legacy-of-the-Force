@@ -41,14 +41,14 @@ struct SkinningUniforms {
 vertex VertexOut skinned_vertex_main(const device SkinnedVertexIn *vertices [[buffer(0)]],
                                      constant SkinningUniforms &uniforms [[buffer(1)]],
                                      uint id [[vertex_id]]) {
-    SkinnedVertexIn vertex = vertices[id];
-    float4 localPosition = float4(vertex.position, 1.0);
+    SkinnedVertexIn skinnedInput = vertices[id];
+    float4 localPosition = float4(skinnedInput.position, 1.0);
     float4 skinnedPosition = float4(0.0);
     float totalWeight = 0.0;
 
     for (uint influence = 0; influence < 4; ++influence) {
-        float weight = max(0.0, vertex.weights[influence]);
-        uint joint = uint(vertex.joints[influence]);
+        float weight = max(0.0, skinnedInput.weights[influence]);
+        uint joint = uint(skinnedInput.joints[influence]);
         if (weight > 0.0001 && joint < min(uniforms.jointCount, 96u)) {
             skinnedPosition += (uniforms.jointMatrices[joint] * localPosition) * weight;
             totalWeight += weight;
@@ -63,7 +63,7 @@ vertex VertexOut skinned_vertex_main(const device SkinnedVertexIn *vertices [[bu
 
     VertexOut out;
     out.position = uniforms.viewProjection * skinnedPosition;
-    out.color = vertex.color;
+    out.color = skinnedInput.color;
     return out;
 }
 
