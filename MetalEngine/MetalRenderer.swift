@@ -590,7 +590,7 @@ enum SkeletalPoseSampler {
                                 time: Float,
                                 looping: Bool) -> [simd_float4x4] {
         let sampleTime = clip.sampleTime(time, looping: looping)
-        var local = skeleton.map(\\.bindTransform)
+        var local = skeleton.map { $0.bindTransform }
         for track in clip.tracks where track.jointIndex >= 0 && track.jointIndex < skeleton.count {
             if let transform = track.sample(at: sampleTime) {
                 local[track.jointIndex] = transform
