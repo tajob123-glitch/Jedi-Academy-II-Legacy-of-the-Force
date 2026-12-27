@@ -27,6 +27,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var enemyHealth: Float = 100
     private var playerHealth: Float = 100
     private var enemyAttackCooldown: Float = 0.8
+    private var playerAttackCooldown: Float = 0
+    private var forceCooldown: Float = 0
     private var playerDamageFlash: Float = 0
     private var enemyStun: Float = 0
     private var yaw: Float = 0
@@ -115,6 +117,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             lastReportedStatus = ""
             lastSaveTime = 0
             enemyAttackCooldown = 0.8
+            playerAttackCooldown = 0
+            forceCooldown = 0
             playerDamageFlash = 0
             enemyStun = 0
             verticalVelocity = 0
@@ -128,21 +132,36 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         if attack != lastAttackPulse {
             lastAttackPulse = attack
-            attackFlash = 0.22
-            if !missionEnded && simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
-                enemyHealth = max(0, enemyHealth - 34)
-                enemyStun = 0.7
-            }
+            performSaberAttack()
         }
         if force != lastForcePulse {
             lastForcePulse = force
-            forceFlash = 0.45
-            let away = enemyPosition - playerPosition
-            if !missionEnded && simd_length(away) < 8 && enemyHealth > 0 {
-                enemyPosition += simd_normalize(away) * 3.0
-                enemyStun = 1.1
-                enemyHealth = max(0, enemyHealth - 18)
-            }
+            performForcePush()
+        }
+    }
+
+    private func performSaberAttack() {
+        guard playerHealth > 0, enemyHealth > 0, playerAttackCooldown <= 0 else { return }
+        attackFlash = 0.22
+        playerAttackCooldown = 0.42
+        if simd_distance(playerPosition, enemyPosition) < 3.4 {
+            enemyHealth = max(0, enemyHealth - 34)
+            enemyStun = 0.7
+        }
+    }
+
+    private func performForcePush() {
+        guard playerHealth > 0, enemyHealth > 0, forceCooldown <= 0 else { return }
+        forceFlash = 0.45
+        forceCooldown = 2.5
+        let away = enemyPosition - playerPosition
+        let distance = simd_length(away)
+        if distance > 0.001 && distance < 8 {
+            enemyPosition += simd_normalize(away) * 3.0
+            enemyPosition.x = min(10.2, max(-10.2, enemyPosition.x))
+            enemyPosition.z = min(23.0, max(-23.0, enemyPosition.z))
+            enemyStun = 1.1
+            enemyHealth = max(0, enemyHealth - 18)
         }
     }
 
@@ -190,24 +209,10 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if jumpPressed && !controllerJumpWasPressed && grounded && !missionEnded { verticalVelocity = 6.2; grounded = false }
             controllerJumpWasPressed = jumpPressed
             let attackPressed = pad.buttonX.isPressed
-            if attackPressed && !controllerAttackWasPressed {
-                attackFlash = 0.22
-                if !missionEnded && simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
-                    enemyHealth = max(0, enemyHealth - 34)
-                    enemyStun = 0.7
-                }
-            }
+            if attackPressed && !controllerAttackWasPressed { performSaberAttack() }
             controllerAttackWasPressed = attackPressed
             let forcePressed = pad.buttonY.isPressed
-            if forcePressed && !controllerForceWasPressed {
-                forceFlash = 0.45
-                let away = enemyPosition - playerPosition
-                if !missionEnded && simd_length(away) < 8 && enemyHealth > 0 {
-                    enemyPosition += simd_normalize(away) * 3.0
-                    enemyStun = 1.1
-                    enemyHealth = max(0, enemyHealth - 18)
-                }
-            }
+            if forcePressed && !controllerForceWasPressed { performForcePush() }
             controllerForceWasPressed = forcePressed
         }
         let terminal = playerHealth <= 0 || enemyHealth <= 0
@@ -242,6 +247,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 grounded = true
             }
         }
+        playerAttackCooldown = max(0, playerAttackCooldown - dt)
+        forceCooldown = max(0, forceCooldown - dt)
         attackFlash = max(0, attackFlash - Double(dt))
         forceFlash = max(0, forceFlash - Double(dt))
         playerDamageFlash = max(0, playerDamageFlash - dt)
