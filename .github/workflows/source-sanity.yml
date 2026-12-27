@@ -1,0 +1,28 @@
+name: Source sanity checks
+
+on:
+  push:
+    branches: [Development]
+  pull_request:
+    branches: [Development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-sanity:
+    name: Repository source sanity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check required files and platform metadata
+        run: python3 scripts/project_audit.py
+      - name: Check patch whitespace
+        if: github.event_name == 'pull_request'
+        run: git diff --check "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"

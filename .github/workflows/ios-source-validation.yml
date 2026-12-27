@@ -33,7 +33,6 @@ jobs:
         working-directory: engine/openjk
         run: python3 tests/ios/check_modules_host.py
       - name: Validate Python tooling syntax
-        run: |
-          python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios scripts
+        run: python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios scripts
       - name: Validate original mission content
         run: python3 scripts/validate_sequel_content.py
