@@ -45,6 +45,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var lastResetPulse = 0
     private let saveKey = "LegacyOfTheForce.RelaySave.v1"
     private var hasLoadedSave = false
+    private var lastSaveTime = 0.0
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -204,11 +205,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         attackFlash = max(0, attackFlash - Double(dt))
         forceFlash = max(0, forceFlash - Double(dt))
-        UserDefaults.standard.set([
-            "px": Double(playerPosition.x), "py": Double(playerPosition.y), "pz": Double(playerPosition.z),
-            "ex": Double(enemyPosition.x), "ey": Double(enemyPosition.y), "ez": Double(enemyPosition.z),
-            "enemyHealth": Double(enemyHealth)
-        ], forKey: saveKey)
+        if now - lastSaveTime >= 1.0 {
+            lastSaveTime = now
+            UserDefaults.standard.set([
+                "px": Double(playerPosition.x), "py": Double(playerPosition.y), "pz": Double(playerPosition.z),
+                "ex": Double(enemyPosition.x), "ey": Double(enemyPosition.y), "ez": Double(enemyPosition.z),
+                "enemyHealth": Double(enemyHealth)
+            ], forKey: saveKey)
+        }
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
