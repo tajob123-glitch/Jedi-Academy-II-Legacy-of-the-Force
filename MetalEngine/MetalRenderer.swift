@@ -113,6 +113,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             enemyHealth = 100
             playerHealth = 100
             lastReportedStatus = ""
+            lastSaveTime = 0
             enemyAttackCooldown = 0.8
             playerDamageFlash = 0
             enemyStun = 0
@@ -278,7 +279,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHurt: playerDamageFlash > 0)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -295,7 +296,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     // Smooth articulated silhouettes provide visible combatants without block-shaped props.
     private static func makeActorGeometry(player: SIMD3<Float>, enemy: SIMD3<Float>,
                                           enemyAlive: Bool, enemyStunned: Bool,
-                                          enemyHealth: Float, playerHurt: Bool) -> [Vertex] {
+                                          enemyHealth: Float, playerHealth: Float, playerHurt: Bool) -> [Vertex] {
         var out: [Vertex] = []
         func ellipsoid(_ center: SIMD3<Float>, _ scale: SIMD3<Float>, _ color: SIMD4<Float>) {
             let rings = 8, segments = 12
@@ -331,7 +332,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if hostile { ellipsoid(root + SIMD3(0,1.42,0), SIMD3(0.38 * max(0,health/100),0.035,0.035), SIMD4(0.9,0.12,0.08,1)) }
             if stunned { ellipsoid(root + SIMD3(0,1.52,0), SIMD3(0.12,0.06,0.12), SIMD4(0.2,0.8,1,1)) }
         }
-        humanoid(player, hostile: false, health: 100, stunned: playerHurt)
+        humanoid(player, hostile: false, health: playerHealth, stunned: playerHurt)
+        if playerHealth < 100 {
+            let barWidth = 0.38 * max(0, playerHealth / 100)
+            ellipsoid(player + SIMD3(0, 1.42, 0), SIMD3(barWidth, 0.035, 0.035), SIMD4(0.12, 0.78, 1, 1))
+        }
         if enemyAlive { humanoid(enemy, hostile: true, health: enemyHealth, stunned: enemyStunned) }
         return out
     }
