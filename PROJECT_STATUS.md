@@ -16,16 +16,22 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Identified Q3Map2 as the appropriate Jedi Academy map compiler and documented the JA compile profile.
 - [x] Added macOS/Xcode iOS build workflow. **The latest retry was cancelled before any build steps ran; no iOS compilation result or IPA is available yet.**
 - [x] Added Linux source validation and mission-manifest checks.
-- [x] Added the first original mission manifest and host-side validation.\n- [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.\n- [x] Added three target-triggered NPC encounter spawners, objective triggers, target messages, map markers, three staged encounter relays and an interactive relay shutdown button.\n- [x] Q3Map2 successfully compiled the mission BSP in CI.\n- [x] Added structural checks for mission objectives, encounter spawners and map interactions.
+- [x] Added the first original mission manifest and host-side validation.
+- [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.
+- [x] Added three target-triggered NPC encounter spawners, objective triggers, target messages, map markers, three staged encounter relays and an interactive relay shutdown button.
+- [x] Q3Map2 successfully compiled the mission BSP in CI.
+- [x] Added structural checks for mission objectives, encounter spawners and map interactions.
 - [x] A Linux OpenJK reference build has passed previously, but it compiles a separate OpenJK checkout, not this exact project tree.
 
 ## Not yet achieved
 
 - [ ] A successful compile of the pinned iOS engine.
 - [ ] An installable or signed iPhone build.
-- [ ] A reproducible Q3Map2 tool installation and successful BSP compile.
-- [ ] Connecting the mission manifest to the original game objective/save systems and loading it in-game.\n- [ ] Testing the compiled mission with legitimate Jedi Academy asset data in the actual engine.
-- [ ] A playable original mission, new combat logic, or original campaign content.
+- [x] Reproducible Q3Map2 toolchain and successful BSP compile in CI.
+- [ ] Connecting the mission manifest to the original game objective/save systems and loading it in-game.
+- [ ] Testing all NPC archetypes and target chains in the running game.
+- [ ] Testing the compiled mission with legitimate Jedi Academy asset data in the actual engine.
+- [ ] A playable original mission, runtime objective progression, and complete new campaign content.
 - [ ] New planets, vehicles, mounts, spacecraft, or voiced dialogue.
 
 ## First playable milestone
