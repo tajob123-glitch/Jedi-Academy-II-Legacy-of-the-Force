@@ -1,0 +1,50 @@
+name: OpenJK mobile baseline validation
+
+on:
+  push:
+    branches: [openjk-mobile]
+    paths:
+      - ".gitmodules"
+      - "engine/openjk"
+      - ".github/workflows/openjk-mobile-baseline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-single-player:
+    name: Build pinned OpenJK single-player baseline
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project and OpenJK submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify pinned upstream revision
+        run: |
+          test -f engine/openjk/CMakeLists.txt
+          git -C engine/openjk rev-parse HEAD
+          test "$(git -C engine/openjk rev-parse HEAD)" = "e0d2d8ed1901bd274dfff43bfd8ec293e069714b"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git libjpeg-dev libpng-dev zlib1g-dev libsdl2-dev libgl1-mesa-dev
+      - name: Configure single-player targets
+        run: |
+          cmake -S engine/openjk -B build/openjk -DCMAKE_BUILD_TYPE=Release \
+            -DBuildMPEngine=OFF \
+            -DBuildMPRdVanilla=OFF \
+            -DBuildMPDed=OFF \
+            -DBuildMPGame=OFF \
+            -DBuildMPCGame=OFF \
+            -DBuildMPUI=OFF \
+            -DBuildMPRend2=OFF \
+            -DBuildSPEngine=ON \
+            -DBuildSPGame=ON \
+            -DBuildSPRdVanilla=ON \
+            -DBuildJK2SPEngine=OFF \
+            -DBuildJK2SPGame=OFF \
+            -DBuildJK2SPRdVanilla=OFF
+      - name: Build single-player targets
+        run: cmake --build build/openjk --parallel 2
