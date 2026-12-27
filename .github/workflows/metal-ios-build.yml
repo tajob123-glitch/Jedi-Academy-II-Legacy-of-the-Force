@@ -8,6 +8,11 @@ on:
       - 'docs/METAL_ENGINE_ASSET_PIPELINE.md'
       - '.github/workflows/metal-ios-build.yml'
   workflow_dispatch:
+
+concurrency:
+  group: metal-ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
