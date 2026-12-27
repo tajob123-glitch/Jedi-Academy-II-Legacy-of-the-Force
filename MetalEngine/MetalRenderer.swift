@@ -507,6 +507,111 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
 }
 
 
+// MARK: - Skeletal animation sampling
+
+/// A local-space transform for one joint at a sampled animation time.
+struct JointTransform {
+    var translation: SIMD3<Float> = .zero
+    var rotation = simd_quatf(angle: 0, axis: SIMD3<Float>(0, 1, 0))
+    var scale = SIMD3<Float>(repeating: 1)
+
+    static func interpolate(_ a: JointTransform, _ b: JointTransform, t: Float) -> JointTransform {
+        let amount = min(1, max(0, t))
+        return JointTransform(
+            translation: a.translation + (b.translation - a.translation) * amount,
+            rotation: simd_slerp(a.rotation, b.rotation, amount),
+            scale: a.scale + (b.scale - a.scale) * amount
+        )
+    }
+
+    var matrix: simd_float4x4 {
+        var result = simd_float4x4(rotation)
+        result.columns.0 *= scale.x
+        result.columns.1 *= scale.y
+        result.columns.2 *= scale.z
+        result.columns.3 = SIMD4(translation.x, translation.y, translation.z, 1)
+        return result
+    }
+}
+
+struct JointKeyframe {
+    let time: Float
+    let transform: JointTransform
+}
+
+struct JointAnimationTrack {
+    let jointIndex: Int
+    let keyframes: [JointKeyframe]
+
+    func sample(at time: Float) -> JointTransform? {
+        guard !keyframes.isEmpty else { return nil }
+        if keyframes.count == 1 || time <= keyframes[0].time { return keyframes[0].transform }
+        guard let upper = keyframes.firstIndex(where: { $0.time >= time }) else {
+            return keyframes[keyframes.count - 1].transform
+        }
+        let lower = upper - 1
+        let a = keyframes[lower]
+        let b = keyframes[upper]
+        let span = b.time - a.time
+        let blend = span > 0.00001 ? (time - a.time) / span : 0
+        return JointTransform.interpolate(a.transform, b.transform, t: blend)
+    }
+}
+
+struct SkeletalAnimationClip {
+    let name: String
+    let duration: Float
+    let tracks: [JointAnimationTrack]
+
+    func sampleTime(_ time: Float, looping: Bool) -> Float {
+        guard duration > 0.00001 else { return 0 }
+        if looping {
+            let wrapped = time.truncatingRemainder(dividingBy: duration)
+            return wrapped >= 0 ? wrapped : wrapped + duration
+        }
+        return min(duration, max(0, time))
+    }
+}
+
+struct SkeletonJoint {
+    /// Parent index, or -1 for a root joint. Parent joints must precede children.
+    let parentIndex: Int
+    let inverseBindMatrix: simd_float4x4
+}
+
+enum SkeletalPoseSampler {
+    /// Returns skinning matrices in skeleton order: global animated transform * inverse bind.
+    /// Tracks without keys retain the identity local transform until authored bind-pose
+    /// transforms are supplied by the importer.
+    static func skinningPalette(clip: SkeletalAnimationClip,
+                                skeleton: [SkeletonJoint],
+                                time: Float,
+                                looping: Bool) -> [simd_float4x4] {
+        let sampleTime = clip.sampleTime(time, looping: looping)
+        var local = Array(repeating: JointTransform(), count: skeleton.count)
+        for track in clip.tracks where track.jointIndex >= 0 && track.jointIndex < skeleton.count {
+            if let transform = track.sample(at: sampleTime) {
+                local[track.jointIndex] = transform
+            }
+        }
+
+        var global = Array(repeating: matrix_identity_float4x4, count: skeleton.count)
+        var palette = Array(repeating: matrix_identity_float4x4, count: skeleton.count)
+        for index in skeleton.indices {
+            let parent = skeleton[index].parentIndex
+            let localMatrix = local[index].matrix
+            if parent >= 0 && parent < index {
+                global[index] = global[parent] * localMatrix
+            } else {
+                global[index] = localMatrix
+            }
+            palette[index] = global[index] * skeleton[index].inverseBindMatrix
+        }
+        return palette
+    }
+}
+
+
 /// Loads authored USD/USDZ meshes through Model I/O. Production characters must
 /// retain their source skeletons and animation clips; this static mesh path is
 /// intended for environment modules and props.
