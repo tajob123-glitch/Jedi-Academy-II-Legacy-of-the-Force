@@ -35,7 +35,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var enemyStun: Float = 0
     private var yaw: Float = 0
     private var pitch: Float = -0.12
-    private var cameraDistance: Float = 15
+    private var cameraDistance: Float = 11
     private var playerPosition = SIMD3<Float>(0, 0, 8)
     private var movementInput = SIMD2<Float>(repeating: 0)
     private var verticalVelocity: Float = 0
@@ -231,7 +231,10 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         let terminal = playerHealth <= 0 || missionExtracted
         let wish = right * input.x + forward * -input.y
         if !terminal && simd_length_squared(wish) > 0.001 {
-            playerPosition += simd_normalize(wish) * (4.0 * dt)
+            let inputStrength = min(1, simd_length(input))
+            let sprinting = inputStrength > 0.82
+            let moveSpeed: Float = sprinting ? 6.4 : 4.0
+            playerPosition += simd_normalize(wish) * (moveSpeed * dt)
             playerPosition.x = min(10.2, max(-10.2, playerPosition.x))
             playerPosition.z = min(23.0, max(-23.0, playerPosition.z))
         }
@@ -280,7 +283,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if playerHealth <= 0 {
             movementInput = .zero
         }
-        let status = missionExtracted ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : (enemyHealth <= 0 ? "REACH THE EXTRACTION POINT" : "ENGAGE THE RELAY GUARD"))
+        let status = missionExtracted ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : (enemyHealth <= 0 ? "REACH THE EXTRACTION POINT" : (enemyAttackWindup > 0 ? "INCOMING STRIKE — EVADE" : (forceCooldown <= 0.02 ? "FORCE PUSH READY" : "ENGAGE THE RELAY GUARD"))))
         if status != lastReportedStatus || now - lastStatusReportTime >= 0.15 {
             lastReportedStatus = status
             lastStatusReportTime = now
