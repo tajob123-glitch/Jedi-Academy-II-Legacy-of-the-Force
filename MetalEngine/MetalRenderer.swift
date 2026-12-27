@@ -1,6 +1,7 @@
 import Foundation
 import Metal
 import MetalKit
+import ModelIO
 import simd
 
 private struct Vertex {
@@ -243,5 +244,36 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             SIMD4(x.z, y.z, z.z, 0),
             SIMD4(-simd_dot(x, eye), -simd_dot(y, eye), -simd_dot(z, eye), 1)
         ))
+    }
+}
+
+
+/// Loads authored USD/USDZ meshes through Model I/O. Production characters must
+/// retain their source skeletons and animation clips; this static mesh path is
+/// intended for environment modules and props.
+enum MetalAssetLibrary {
+    static func loadMeshes(named resource: String, device: MTLDevice) throws -> [MTKMesh] {
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "usdz")
+                ?? Bundle.main.url(forResource: resource, withExtension: "usd") else {
+            throw AssetError.missingResource(resource)
+        }
+        let allocator = MTKMeshBufferAllocator(device: device)
+        let asset = MDLAsset(url: url, vertexDescriptor: nil, bufferAllocator: allocator)
+        asset.loadTextures()
+        let sourceMeshes = asset.childObjects(of: MDLMesh.self).compactMap { $0 as? MDLMesh }
+        guard !sourceMeshes.isEmpty else { throw AssetError.noMeshes(resource) }
+        return try sourceMeshes.map { try MTKMesh(mesh: $0, device: device) }
+    }
+
+    enum AssetError: LocalizedError {
+        case missingResource(String)
+        case noMeshes(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .missingResource(let name): return "Missing bundled USD asset: \(name)"
+            case .noMeshes(let name): return "USD asset contains no mesh objects: \(name)"
+            }
+        }
     }
 }
