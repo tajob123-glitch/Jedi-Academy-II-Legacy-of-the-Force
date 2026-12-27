@@ -2,6 +2,7 @@ import Foundation
 import Metal
 import MetalKit
 import ModelIO
+import GameController
 import simd
 
 private struct Vertex {
@@ -105,7 +106,15 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         lastFrameTime = now
         let forward = SIMD3<Float>(-sin(yaw), 0, -cos(yaw))
         let right = SIMD3<Float>(cos(yaw), 0, -sin(yaw))
-        let wish = right * movementInput.x + forward * -movementInput.y
+        var input = movementInput
+        if let pad = GCController.controllers().first?.extendedGamepad {
+            let stick = pad.leftThumbstick
+            input = SIMD2<Float>(stick.xAxis.value, -stick.yAxis.value)
+            if pad.buttonA.isPressed, grounded { verticalVelocity = 6.2; grounded = false }
+            if pad.buttonX.isPressed { attackFlash = 0.08 }
+            if pad.buttonY.isPressed { forceFlash = 0.08 }
+        }
+        let wish = right * input.x + forward * -input.y
         if simd_length_squared(wish) > 0.001 {
             playerPosition += simd_normalize(wish) * (4.0 * dt)
         }
