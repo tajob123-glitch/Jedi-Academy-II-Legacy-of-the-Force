@@ -37,6 +37,18 @@ class MissionManifestTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("invalid state transition", result.stdout)
 
+    def test_unknown_objective_marker_fails(self):
+        self.payload["objectives"][0]["target"] = "missing_marker"
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown marker", result.stdout)
+
+    def test_duplicate_location_markers_fail(self):
+        self.payload["location"]["markers"].append(dict(self.payload["location"]["markers"][0]))
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("marker ids must be unique", result.stdout)
+
     def test_non_object_root_fails_cleanly(self):
         result = self.run_validator(["not", "a", "mission"])
         self.assertNotEqual(result.returncode, 0)

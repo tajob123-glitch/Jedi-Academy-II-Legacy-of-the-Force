@@ -6,38 +6,135 @@
   "location": {
     "id": "industrial_relay",
     "description": "A compact, original industrial communications station.",
-    "environment_profile": "industrial_interior"
+    "environment_profile": "industrial_interior",
+    "markers": [
+      {
+        "id": "relay_entry",
+        "role": "player_spawn"
+      },
+      {
+        "id": "relay_control_room",
+        "role": "objective"
+      },
+      {
+        "id": "guard_post",
+        "role": "enemy_spawn"
+      },
+      {
+        "id": "relay_exit",
+        "role": "mission_exit"
+      }
+    ]
   },
   "player": {
     "spawn": "relay_entry",
-    "required_actions": ["move", "look", "jump", "saber_attack", "force_push"]
+    "required_actions": [
+      "move",
+      "look",
+      "jump",
+      "saber_attack",
+      "force_push"
+    ]
   },
   "objectives": [
-    {"id": "reach_relay", "type": "reach_marker", "target": "relay_control_room", "completion_text": "Reach the relay control room."},
-    {"id": "defeat_guard", "type": "defeat_all_enemies", "target_group": "relay_security", "completion_text": "Defeat the security guard."},
-    {"id": "leave_station", "type": "reach_marker", "target": "relay_exit", "completion_text": "Exit the relay station."}
+    {
+      "id": "reach_relay",
+      "type": "reach_marker",
+      "target": "relay_control_room",
+      "completion_text": "Reach the relay control room."
+    },
+    {
+      "id": "defeat_guard",
+      "type": "defeat_all_enemies",
+      "target_group": "relay_security",
+      "completion_text": "Defeat the security guard."
+    },
+    {
+      "id": "leave_station",
+      "type": "reach_marker",
+      "target": "relay_exit",
+      "completion_text": "Exit the relay station."
+    }
   ],
-  "encounters": [{
-    "id": "relay_security",
-    "enemy_archetype": "security_guard",
-    "spawn_marker": "guard_post",
-    "count": 1,
-    "abilities": ["melee", "block"],
-    "states": ["idle", "alert", "approach", "attack", "recover", "stagger", "defeated"],
-    "transitions": [
-      ["idle", "alert"], ["alert", "approach"], ["approach", "attack"],
-      ["attack", "recover"], ["recover", "approach"], ["approach", "stagger"],
-      ["attack", "stagger"], ["stagger", "approach"], ["recover", "defeated"],
-      ["stagger", "defeated"]
-    ]
-  }],
-  "force_abilities": [{
-    "id": "force_push",
-    "input_action": "force_push",
-    "effect": "apply_impulse",
-    "target_filter": ["enemy", "physics_object"],
-    "cooldown_seconds": 2.0
-  }],
-  "exit": {"marker": "relay_exit", "requires_objectives_complete": true, "completion_state": "mission_complete"},
+  "encounters": [
+    {
+      "id": "relay_security",
+      "enemy_archetype": "security_guard",
+      "spawn_marker": "guard_post",
+      "count": 1,
+      "abilities": [
+        "melee",
+        "block"
+      ],
+      "states": [
+        "idle",
+        "alert",
+        "approach",
+        "attack",
+        "recover",
+        "stagger",
+        "defeated"
+      ],
+      "transitions": [
+        [
+          "idle",
+          "alert"
+        ],
+        [
+          "alert",
+          "approach"
+        ],
+        [
+          "approach",
+          "attack"
+        ],
+        [
+          "attack",
+          "recover"
+        ],
+        [
+          "recover",
+          "approach"
+        ],
+        [
+          "approach",
+          "stagger"
+        ],
+        [
+          "attack",
+          "stagger"
+        ],
+        [
+          "stagger",
+          "approach"
+        ],
+        [
+          "recover",
+          "defeated"
+        ],
+        [
+          "stagger",
+          "defeated"
+        ]
+      ]
+    }
+  ],
+  "force_abilities": [
+    {
+      "id": "force_push",
+      "input_action": "force_push",
+      "effect": "apply_impulse",
+      "target_filter": [
+        "enemy",
+        "physics_object"
+      ],
+      "cooldown_seconds": 2
+    }
+  ],
+  "exit": {
+    "marker": "relay_exit",
+    "requires_objectives_complete": true,
+    "completion_state": "mission_complete"
+  },
   "save_checkpoint": "mission_complete"
 }

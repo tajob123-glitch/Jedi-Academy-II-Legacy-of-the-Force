@@ -24,6 +24,19 @@ def validate(path: Path) -> list[str]:
         return errors
     if not isinstance(data["location"], dict) or not data["location"].get("id"):
         errors.append(f"{path}: location must be an object with an id")
+        markers = []
+    else:
+        markers = data["location"].get("markers", [])
+        if not isinstance(markers, list):
+            errors.append(f"{path}: location markers must be a list")
+            markers = []
+        if any(not isinstance(marker, dict) or not marker.get("id") for marker in markers):
+            errors.append(f"{path}: every location marker needs an id")
+            markers = [marker for marker in markers if isinstance(marker, dict) and marker.get("id")]
+        marker_ids = [marker["id"] for marker in markers]
+        if len(marker_ids) != len(set(marker_ids)):
+            errors.append(f"{path}: location marker ids must be unique")
+        marker_ids = set(marker_ids)
     if not isinstance(data["player"], dict):
         errors.append(f"{path}: player must be an object")
         player = {}
@@ -45,6 +58,8 @@ def validate(path: Path) -> list[str]:
     for item in objectives:
         if not item.get("id") or not item.get("type") or not (item.get("target") or item.get("target_group")):
             errors.append(f"{path}: every objective needs an id, type, and target or target_group")
+        if item.get("target") and item["target"] not in marker_ids:
+            errors.append(f"{path}: objective {item.get('id')} references unknown marker {item['target']}")
 
     actions = player.get("required_actions", [])
     if not player.get("spawn") or not isinstance(actions, list) or not actions:
@@ -78,6 +93,8 @@ def validate(path: Path) -> list[str]:
                 errors.append(f"{path}: invalid state transition {transition}")
         if not encounter.get("id") or not encounter.get("spawn_marker") or not encounter.get("enemy_archetype"):
             errors.append(f"{path}: each encounter needs id, spawn_marker, and enemy_archetype")
+        elif encounter["spawn_marker"] not in marker_ids:
+            errors.append(f"{path}: encounter {encounter['id']} references unknown spawn marker {encounter['spawn_marker']}")
 
     abilities = data.get("force_abilities", [])
     if not isinstance(abilities, list):
@@ -90,8 +107,13 @@ def validate(path: Path) -> list[str]:
     exit_config = data["exit"]
     if not isinstance(exit_config, dict):
         errors.append(f"{path}: exit must be an object")
-    elif exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
-        errors.append(f"{path}: gated exit requires a completion_state")
+    else:
+        if exit_config.get("marker") not in marker_ids:
+            errors.append(f"{path}: exit references unknown marker {exit_config.get('marker')}")
+        if exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
+            errors.append(f"{path}: gated exit requires a completion_state")
+    if data.get("save_checkpoint") and data["save_checkpoint"] != (exit_config.get("completion_state") if isinstance(exit_config, dict) else None):
+        errors.append(f"{path}: save_checkpoint must match the exit completion_state")
     return errors
 
 def main() -> int:
