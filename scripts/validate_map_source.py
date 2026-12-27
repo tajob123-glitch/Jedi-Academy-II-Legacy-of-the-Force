@@ -37,6 +37,12 @@ starts = [e for e in entities if re.search(r'"classname"\s+"info_player_start"',
 guards = [e for e in entities if re.search(r'"classname"\s+"NPC_spawner"', e)]
 if len(worlds) != 1 or len(starts) != 1 or len(guards) < 3:
     raise SystemExit("Expected one worldspawn, one player start, and at least three encounter spawners")
+triggers = [e for e in entities if '"classname" "trigger_once"' in e]
+prints = [e for e in entities if '"classname" "target_print"' in e]
+markers = [e for e in entities if '"classname" "target_position"' in e]
+buttons = [e for e in entities if '"classname" "func_button"' in e]
+if len(triggers) < 3 or len(prints) < 4 or len(markers) < 3 or len(buttons) != 1:
+    raise SystemExit("Expected three objective triggers, four mission messages, three markers and one usable relay button")
 
 world_brushes = top_level_blocks(worlds[0][1:-1])
 if len(world_brushes) < 30:
@@ -53,5 +59,5 @@ for index, brush in enumerate(world_brushes, 1):
 
 print(
     f"Map structure OK: {len(world_brushes)} world brushes, "
-    f"{len(starts)} player start, {len(guards)} NPC spawners."
+    f"{len(starts)} player start, {len(guards)} NPC spawners, {len(triggers)} objective triggers, {len(prints)} messages, {len(markers)} markers, and {len(buttons)} relay button."
 )
