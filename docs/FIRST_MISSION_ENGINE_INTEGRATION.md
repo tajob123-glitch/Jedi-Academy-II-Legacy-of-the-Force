@@ -44,3 +44,21 @@ These names are taken from the engine's spawn table, not inferred from the missi
 5. Only then connect the mission manifest to engine entities or add a narrow runtime loader.
 
 Do not claim the mission is playable until the map loads and the encounter can be completed in an actual engine build.
+
+
+## Verified trigger and target behaviour
+
+The upstream iOS engine source was inspected directly:
+
+- `trigger_once` sets its wait to -1, installs the shared multi-trigger touch/use handlers, initializes its brush trigger volume, and links the entity. Its delay is converted from seconds to milliseconds.
+- The shared multi-trigger path activates the entity's use behaviour and ultimately fires its configured targets. This is the correct touch-trigger family for a one-time player exit, provided the map supplies a valid brush model and target.
+- `target_relay` installs a use handler and fires its configured targets through `G_UseTargets`. It supports optional delay and wait fields, and an inactive spawnflag.
+- `NPC_spawner` with a non-empty `targetname` waits for a use event; its spawn routine installs `useF_NPC_Spawn`. Without a targetname it auto-spawns during map startup. It accepts `NPC_type`, and the existing `human_merc` NPC definition is available in the repository.
+
+### Candidate first-encounter wiring (engine behaviour verified; map still untested)
+
+1. Player reaches an exit brush configured as `trigger_once`.
+2. The trigger fires a named `target_relay`.
+3. The relay activates a named `NPC_spawner` or a mission-completion target, depending on encounter phase.
+
+This is only a wiring plan, not a tested map. The repository and upstream source tree currently contain no `.map`, `.bsp`, or `.ent` example to validate brush geometry, map compiler output, or complete entity key syntax. We must not mark the encounter playable until a real map is compiled and loaded in the iOS engine.
