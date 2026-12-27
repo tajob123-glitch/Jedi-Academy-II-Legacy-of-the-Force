@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Validate project-owned sequel mission manifests without engine dependencies."""
+"""Validate sequel mission manifests and their native Jedi Academy map wiring."""
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFESTS = sorted((ROOT / "sequel" / "missions").glob("*.json"))
 REQUIRED_ENEMY_STATES = {"idle", "alert", "approach", "attack", "recover", "stagger", "defeated"}
+
+def parse_entities(text: str):
+    return [dict(re.findall(r'"([^"]+)"\s+"([^"]*)"', block))
+            for block in re.findall(r'\{([^{}]*)\}', text, re.S)]
 
 def validate(path: Path) -> list[str]:
     errors = []
@@ -21,12 +26,20 @@ def validate(path: Path) -> list[str]:
         return errors
     if data.get("schema_version") != 1:
         errors.append(f"{path}: schema_version must be 1")
-    if not data["objectives"]:
+    objectives = data["objectives"]
+    encounters = data["encounters"]
+    if not objectives:
         errors.append(f"{path}: at least one objective is required")
-    objective_ids = [item.get("id") for item in data["objectives"]]
+    objective_ids = [item.get("id") for item in objectives]
     if len(objective_ids) != len(set(objective_ids)):
         errors.append(f"{path}: objective ids must be unique")
-    for encounter in data["encounters"]:
+    encounter_ids = [item.get("id") for item in encounters]
+    if len(encounter_ids) != len(set(encounter_ids)):
+        errors.append(f"{path}: encounter ids must be unique")
+    objective_groups = {item.get("target_group") for item in objectives if item.get("target_group")}
+    if not objective_groups.issubset(set(encounter_ids)):
+        errors.append(f"{path}: objectives reference unknown encounter groups {sorted(objective_groups - set(encounter_ids))}")
+    for encounter in encounters:
         states = set(encounter.get("states", []))
         missing = REQUIRED_ENEMY_STATES - states
         if missing:
@@ -34,9 +47,43 @@ def validate(path: Path) -> list[str]:
         for transition in encounter.get("transitions", []):
             if len(transition) != 2 or not set(transition).issubset(states):
                 errors.append(f"{path}: invalid state transition {transition}")
+        if encounter.get("count", 0) < 1:
+            errors.append(f"{path}: encounter {encounter.get('id')} must spawn at least one enemy")
+    for objective in objectives:
+        if objective.get("type") == "interact" and not objective.get("target"):
+            errors.append(f"{path}: interaction objective {objective.get('id')} has no target")
     exit_config = data["exit"]
     if exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
         errors.append(f"{path}: gated exit requires a completion_state")
+    map_ref = data.get("location", {}).get("map")
+    if map_ref:
+        map_path = ROOT / (map_ref + ".map")
+        try:
+            entities = parse_entities(map_path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            return errors + [f"{path}: cannot read linked map {map_path}: {exc}"]
+        named = {}
+        for entity in entities:
+            if entity.get("targetname"):
+                named.setdefault(entity["targetname"], []).append(entity)
+        starts = [e for e in entities if e.get("classname") == "info_player_start"]
+        if len(starts) != 1:
+            errors.append(f"{map_path}: expected exactly one info_player_start, found {len(starts)}")
+        for encounter in encounters:
+            marker = encounter.get("spawn_marker")
+            matches = named.get(marker, [])
+            if not any(e.get("classname") == "NPC_spawner" for e in matches):
+                errors.append(f"{map_path}: encounter {encounter.get('id')} has no NPC_spawner named {marker}")
+        for objective in objectives:
+            target = objective.get("target") or objective.get("target_group")
+            if target and objective.get("type") in {"interact", "reach_marker"} and target not in named:
+                errors.append(f"{map_path}: objective {objective.get('id')} references missing map target {target}")
+        trigger_targets = {e.get("target") for e in entities if e.get("classname") in {"trigger_once", "func_button"}}
+        relay_names = {e.get("targetname") for e in entities if e.get("classname") == "target_relay"}
+        for encounter in encounters:
+            marker = encounter.get("spawn_marker")
+            if marker not in relay_names and marker not in trigger_targets:
+                errors.append(f"{map_path}: encounter {encounter.get('id')} is not connected to a trigger/relay chain")
     return errors
 
 def main() -> int:
@@ -48,7 +95,7 @@ def main() -> int:
     if failures:
         print("\n".join(failures))
         return 1
-    print(f"Validated {len(manifests)} mission manifest(s).")
+    print(f"Validated {len(manifests)} mission manifest(s), linked map targets, player starts and encounter spawners.")
     return 0
 
 if __name__ == "__main__":
