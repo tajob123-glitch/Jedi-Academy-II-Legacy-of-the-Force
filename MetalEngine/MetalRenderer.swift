@@ -320,7 +320,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -337,7 +337,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     // Smooth articulated silhouettes provide visible combatants without block-shaped props.
     private static func makeActorGeometry(player: SIMD3<Float>, enemy: SIMD3<Float>,
                                           enemyAlive: Bool, enemyStunned: Bool,
-                                          enemyHealth: Float, playerHealth: Float, playerHurt: Bool, enemyWindup: Bool) -> [Vertex] {
+                                          enemyHealth: Float, playerHealth: Float, playerHurt: Bool, enemyWindup: Bool, extractionAvailable: Bool) -> [Vertex] {
         var out: [Vertex] = []
         func ellipsoid(_ center: SIMD3<Float>, _ scale: SIMD3<Float>, _ color: SIMD4<Float>) {
             let rings = 8, segments = 12
@@ -384,6 +384,12 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 // Bright warning marker above the guard during the strike wind-up.
                 ellipsoid(enemy + SIMD3(0, 1.78, 0), SIMD3(0.19, 0.09, 0.19), SIMD4(1, 0.22, 0.06, 1))
             }
+        }
+        if extractionAvailable {
+            // Cyan beacon marks the extraction point after the guard is defeated.
+            ellipsoid(SIMD3(0, 0.045, -21.5), SIMD3(1.45, 0.035, 1.0), SIMD4(0.04, 0.42, 0.58, 1))
+            ellipsoid(SIMD3(0, 1.55, -21.5), SIMD3(0.16, 1.25, 0.16), SIMD4(0.08, 0.78, 1.0, 1))
+            ellipsoid(SIMD3(0, 2.9, -21.5), SIMD3(0.42, 0.12, 0.42), SIMD4(0.18, 0.9, 1.0, 1))
         }
         return out
     }
