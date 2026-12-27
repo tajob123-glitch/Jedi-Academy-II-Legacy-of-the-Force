@@ -384,7 +384,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if !importedPlayerMeshes.isEmpty {
             drawImportedPlayer(encoder: encoder, viewProjection: uniforms.viewProjection)
         }
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted, includePlayer: importedPlayerMeshes.isEmpty)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHealth: playerHealth, playerHurt: playerDamageFlash > 0, enemyWindup: enemyAttackWindup > 0, extractionAvailable: enemyHealth <= 0 && !missionExtracted, includePlayer: false)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -487,7 +487,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             options: [.skipsHiddenFiles]
         ) else { return }
 
-        let supported = files.filter { ["glb", "gltf", "usdz", "usd", "obj", "dae", "stl", "ply"].contains($0.pathExtension.lowercased()) }
+        let supported = files.filter { ["usdz", "usd", "obj", "dae", "stl", "ply"].contains($0.pathExtension.lowercased()) }
         let newest = supported.max {
             let first = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             let second = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
