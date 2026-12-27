@@ -1,6 +1,7 @@
 import SwiftUI
 import MetalKit
 import GameController
+import GameController
 
 struct GameView: View {
     @State private var movement = CGSize.zero
@@ -112,6 +113,7 @@ private struct MetalGameSurface: UIViewRepresentable {
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.drag(_:)))
         pan.maximumNumberOfTouches = 1
         pan.delegate = context.coordinator
+        pan.delegate = context.coordinator
         view.addGestureRecognizer(pan)
         return view
     }
@@ -125,6 +127,11 @@ private struct MetalGameSurface: UIViewRepresentable {
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var renderer: MetalRenderer?
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let view = gestureRecognizer.view else { return false }
+            return touch.location(in: view).x > view.bounds.width * 0.46
+        }
+
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
             guard let view = gestureRecognizer.view else { return false }
             return touch.location(in: view).x > view.bounds.width * 0.46
