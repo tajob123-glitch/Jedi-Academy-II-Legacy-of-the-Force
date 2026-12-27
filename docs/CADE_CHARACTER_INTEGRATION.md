@@ -35,3 +35,8 @@ Creator credit requested in the accompanying text file:
 8. Verify animation transitions, movement, combat and mission completion on a physical iPhone.
 
 Do not call Cade integration complete until the actual supplied model is visibly skinned and animated in the running game.
+
+
+## Current playable character integration
+
+The GLB path uses GLTFKit2 (MIT-licensed, pinned to the 0.5.17-compatible Swift package range) and its SceneKit conversion. SceneKit evaluates the source skin and animation clips. This is an interim bridge over the existing Metal world: Cade is drawn in a transparent SceneKit view above the Metal scene, with a matching third-person camera framing. It allows real rigged animation to be tested without replacing the existing combat simulation, but character/environment occlusion and exact world-space synchronization are not yet implemented. The next renderer milestone is to move Cade into the Metal scene with GPU skinning, or migrate the complete scene renderer to a unified SceneKit/Metal path.
