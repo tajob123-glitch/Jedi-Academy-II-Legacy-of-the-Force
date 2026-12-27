@@ -120,14 +120,15 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             grounded = true
             UserDefaults.standard.removeObject(forKey: saveKey)
         }
+        let missionEnded = playerHealth <= 0 || enemyHealth <= 0
         if jump != lastJumpPulse {
             lastJumpPulse = jump
-            if grounded { verticalVelocity = 6.2; grounded = false }
+            if !missionEnded && grounded { verticalVelocity = 6.2; grounded = false }
         }
         if attack != lastAttackPulse {
             lastAttackPulse = attack
             attackFlash = 0.22
-            if simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
+            if !missionEnded && simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
                 enemyHealth = max(0, enemyHealth - 34)
                 enemyStun = 0.7
             }
@@ -136,7 +137,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             lastForcePulse = force
             forceFlash = 0.45
             let away = enemyPosition - playerPosition
-            if simd_length(away) < 8 && enemyHealth > 0 {
+            if !missionEnded && simd_length(away) < 8 && enemyHealth > 0 {
                 enemyPosition += simd_normalize(away) * 3.0
                 enemyStun = 1.1
                 enemyHealth = max(0, enemyHealth - 18)
@@ -168,12 +169,13 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             let stick = pad.leftThumbstick
             input = SIMD2<Float>(stick.xAxis.value, -stick.yAxis.value)
             let jumpPressed = pad.buttonA.isPressed
-            if jumpPressed && !controllerJumpWasPressed && grounded { verticalVelocity = 6.2; grounded = false }
+            let missionEnded = playerHealth <= 0 || enemyHealth <= 0
+            if jumpPressed && !controllerJumpWasPressed && grounded && !missionEnded { verticalVelocity = 6.2; grounded = false }
             controllerJumpWasPressed = jumpPressed
             let attackPressed = pad.buttonX.isPressed
             if attackPressed && !controllerAttackWasPressed {
                 attackFlash = 0.22
-                if simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
+                if !missionEnded && simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
                     enemyHealth = max(0, enemyHealth - 34)
                     enemyStun = 0.7
                 }
@@ -183,7 +185,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if forcePressed && !controllerForceWasPressed {
                 forceFlash = 0.45
                 let away = enemyPosition - playerPosition
-                if simd_length(away) < 8 && enemyHealth > 0 {
+                if !missionEnded && simd_length(away) < 8 && enemyHealth > 0 {
                     enemyPosition += simd_normalize(away) * 3.0
                     enemyStun = 1.1
                     enemyHealth = max(0, enemyHealth - 18)
