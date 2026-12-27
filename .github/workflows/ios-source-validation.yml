@@ -1,0 +1,35 @@
+name: iOS source validation
+
+on:
+  push:
+    branches: [openjk-mobile]
+    paths:
+      - ".gitmodules"
+      - "engine/openjk"
+      - "docs/**"
+      - ".github/workflows/ios-source-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    name: Validate pinned iOS source and host checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project and pinned engine
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Verify pinned upstream revision
+        run: |
+          test -f engine/openjk/scripts/build-ios.sh
+          test "$(git -C engine/openjk rev-parse HEAD)" = "16ccbb46f10faa5c5e4b4aac273d199d81853d19"
+      - name: Run upstream module-check unit tests
+        working-directory: engine/openjk
+        run: python3 tests/ios/check_modules_host.py
+      - name: Validate Python tooling syntax
+        run: |
+          python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios
