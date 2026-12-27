@@ -14,6 +14,7 @@ required = [
     "docs/IOS_PORT_PLAN.md",
     "docs/ENGINE_BASELINE_DECISION.md",
     "docs/MOBILE_INPUT_RENDERER_DESIGN.md",
+    "docs/LEGACY_ENGINE_PORT_MAP.md",
     ".github/workflows/openjk-reference-build.yml",
 ]
 missing = [path for path in required if not (root / path).is_file()]
