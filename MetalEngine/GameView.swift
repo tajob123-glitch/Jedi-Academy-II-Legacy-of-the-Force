@@ -308,6 +308,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
         private var lastReloadToken = -1
         private var actionGeneration = 0
         private var latestMovement = CGSize.zero
+        private var actionLockUntil: TimeInterval = 0
 
         func loadCharacterIfNeeded() {
             guard let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
@@ -399,27 +400,32 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
             if jump != lastJump {
                 lastJump = jump
                 playFirst(matching: ["jump takeoff", "jump"])
+                actionLockUntil = ProcessInfo.processInfo.systemUptime + 0.55
                 returnToMovement(after: 0.55)
                 return
             }
             if attack != lastAttack {
                 lastAttack = attack
                 playFirst(matching: ["sword combo a", "sword slash", "sword lunge"])
+                actionLockUntil = ProcessInfo.processInfo.systemUptime + 0.85
                 returnToMovement(after: 0.85)
                 return
             }
             if force != lastForce {
                 lastForce = force
                 playFirst(matching: ["spell charge", "force"])
+                actionLockUntil = ProcessInfo.processInfo.systemUptime + 0.75
                 returnToMovement(after: 0.75)
                 return
             }
             if dodge != lastDodge {
                 lastDodge = dodge
                 playFirst(matching: ["forward roll", "sword dash"])
+                actionLockUntil = ProcessInfo.processInfo.systemUptime + 0.7
                 returnToMovement(after: 0.7)
                 return
             }
+            if ProcessInfo.processInfo.systemUptime < actionLockUntil { return }
             let strength = min(1, hypot(movement.width, movement.height) / 38)
             let state = strength < 0.12 ? "idle" : (strength > 0.82 ? "sprint" : (strength > 0.38 ? "jog" : "walk"))
             if state != lastMovementState {
