@@ -42,6 +42,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var controllerJumpWasPressed = false
     private var controllerAttackWasPressed = false
     private var controllerForceWasPressed = false
+    private var lastResetPulse = 0
+    private let saveKey = "LegacyOfTheForce.RelaySave.v1"
+    private var hasLoadedSave = false
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -95,7 +98,17 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         movementInput = SIMD2(max(-1, min(1, x)), max(-1, min(1, y)))
     }
 
-    func setActionPulses(jump: Int, attack: Int, force: Int) {
+    func setActionPulses(jump: Int, attack: Int, force: Int, reset: Int = 0) {
+        if reset != lastResetPulse {
+            lastResetPulse = reset
+            playerPosition = SIMD3<Float>(0, 0, 8)
+            enemyPosition = SIMD3<Float>(0, 0, -7)
+            enemyHealth = 100
+            enemyStun = 0
+            verticalVelocity = 0
+            grounded = true
+            UserDefaults.standard.removeObject(forKey: saveKey)
+        }
         if jump != lastJumpPulse {
             lastJumpPulse = jump
             if grounded { verticalVelocity = 6.2; grounded = false }
@@ -121,6 +134,18 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     }
 
     private func updateSimulation() {
+        if !hasLoadedSave {
+            hasLoadedSave = true
+            if let saved = UserDefaults.standard.dictionary(forKey: saveKey),
+               let px = saved["px"] as? Double, let py = saved["py"] as? Double,
+               let pz = saved["pz"] as? Double, let ex = saved["ex"] as? Double,
+               let ey = saved["ey"] as? Double, let ez = saved["ez"] as? Double,
+               let health = saved["enemyHealth"] as? Double {
+                playerPosition = SIMD3(Float(px), Float(py), Float(pz))
+                enemyPosition = SIMD3(Float(ex), Float(ey), Float(ez))
+                enemyHealth = Float(health)
+            }
+        }
         let now = CACurrentMediaTime()
         let dt = Float(min(0.05, max(0, now - lastFrameTime)))
         lastFrameTime = now
@@ -179,6 +204,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         attackFlash = max(0, attackFlash - Double(dt))
         forceFlash = max(0, forceFlash - Double(dt))
+        UserDefaults.standard.set([
+            "px": Double(playerPosition.x), "py": Double(playerPosition.y), "pz": Double(playerPosition.z),
+            "ex": Double(enemyPosition.x), "ey": Double(enemyPosition.y), "ez": Double(enemyPosition.z),
+            "enemyHealth": Double(enemyHealth)
+        ], forKey: saveKey)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
