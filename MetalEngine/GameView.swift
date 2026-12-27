@@ -1,5 +1,7 @@
 import SwiftUI
 import MetalKit
+import SceneKit
+import GLTFKit2
 import GameController
 import UniformTypeIdentifiers
 
@@ -18,6 +20,7 @@ struct GameView: View {
     @State private var dodgeCooldown: Float = 0
     @State private var showingCharacterImporter = false
     @State private var characterImportStatus = ""
+    @State private var characterImportRevision = 0
 
     var body: some View {
         ZStack {
@@ -32,6 +35,12 @@ struct GameView: View {
                                  dodgeCooldown = dodge
                              })
                 .ignoresSafeArea()
+
+            CadeCharacterOverlay(movement: movement, jumpPulse: jumpPulse,
+                                 attackPulse: attackPulse, forcePulse: forcePulse,
+                                 dodgePulse: dodgePulse, reloadToken: characterImportRevision)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
             VStack {
                 HStack(alignment: .top) {
@@ -247,6 +256,190 @@ private struct MetalGameSurface: UIViewRepresentable {
             let delta = gesture.translation(in: gesture.view)
             renderer?.look(deltaX: Float(delta.x), deltaY: Float(delta.y))
             gesture.setTranslation(.zero, in: gesture.view)
+        }
+    }
+}
+
+
+private struct CadeCharacterOverlay: UIViewRepresentable {
+    let movement: CGSize
+    let jumpPulse: Int
+    let attackPulse: Int
+    let forcePulse: Int
+    let dodgePulse: Int
+    let reloadToken: Int
+
+    func makeUIView(context: Context) -> SCNView {
+        let view = SCNView(frame: .zero)
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.layer.isOpaque = false
+        view.scene = SCNScene()
+        view.autoenablesDefaultLighting = true
+        view.rendersContinuously = true
+        view.isPlaying = true
+        view.preferredFramesPerSecond = 60
+        view.antialiasingMode = .multisampling2X
+        context.coordinator.view = view
+        context.coordinator.loadCharacterIfNeeded()
+        return view
+    }
+
+    func updateUIView(_ uiView: SCNView, context: Context) {
+        context.coordinator.view = uiView
+        context.coordinator.update(movement: movement, jump: jumpPulse,
+                                   attack: attackPulse, force: forcePulse,
+                                   dodge: dodgePulse, reloadToken: reloadToken)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        weak var view: SCNView?
+        private var loadedURL: URL?
+        private var loadingURL: URL?
+        private var players: [String: SCNAnimationPlayer] = [:]
+        private var lastMovementState = ""
+        private var lastJump = 0
+        private var lastAttack = 0
+        private var lastForce = 0
+        private var lastDodge = 0
+        private var lastReloadToken = -1
+        private var actionGeneration = 0
+
+        func loadCharacterIfNeeded() {
+            guard let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("Characters", isDirectory: true),
+                  let files = try? FileManager.default.contentsOfDirectory(at: folder,
+                    includingPropertiesForKeys: [.contentModificationDateKey],
+                    options: [.skipsHiddenFiles]) else { return }
+            let candidates = files.filter { ["glb", "gltf"].contains($0.pathExtension.lowercased()) }
+            let newest = candidates.max {
+                let a = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                let b = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                return a < b
+            }
+            guard let url = newest, url != loadedURL, url != loadingURL else { return }
+            loadingURL = url
+            GLTFAsset.load(with: url, options: [:]) { [weak self] _, status, asset, error, _ in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.loadingURL = nil
+                    guard status == .complete, let asset,
+                          let view = self.view else {
+                        print("[CADE] GLB load failed: \\(error?.localizedDescription ?? "unknown error")")
+                        return
+                    }
+                    let source = GLTFSCNSceneSource(asset: asset)
+                    guard let scene = source.defaultScene else {
+                        print("[CADE] GLB loaded but has no default scene")
+                        return
+                    }
+                    var boundsMin = SCNVector3Zero
+                    var boundsMax = SCNVector3Zero
+                    scene.rootNode.getBoundingBoxMin(&boundsMin, max: &boundsMax)
+                    let height = max(0.001, boundsMax.y - boundsMin.y)
+                    let scale = 1.8 / height
+                    scene.rootNode.scale = SCNVector3(scale, scale, scale)
+                    scene.rootNode.position = SCNVector3(
+                        -(boundsMin.x + boundsMax.x) * 0.5 * scale,
+                        -boundsMin.y * scale,
+                        -(boundsMin.z + boundsMax.z) * 0.5 * scale
+                    )
+
+                    let camera = SCNCamera()
+                    camera.fieldOfView = 62
+                    camera.projectionDirection = .vertical
+                    let cameraNode = SCNNode()
+                    cameraNode.camera = camera
+                    cameraNode.position = SCNVector3(0, 2.1, 11)
+                    cameraNode.look(at: SCNVector3(0, 2.1, 0))
+                    scene.rootNode.addChildNode(cameraNode)
+                    let ambient = SCNNode()
+                    let ambientLight = SCNLight()
+                    ambientLight.type = .ambient
+                    ambientLight.intensity = 420
+                    ambient.light = ambientLight
+                    scene.rootNode.addChildNode(ambient)
+                    let key = SCNNode()
+                    let keyLight = SCNLight()
+                    keyLight.type = .directional
+                    keyLight.intensity = 900
+                    keyLight.castsShadow = false
+                    key.light = keyLight
+                    key.eulerAngles = SCNVector3(-0.65, 0.45, 0)
+                    scene.rootNode.addChildNode(key)
+                    scene.background.contents = UIColor.clear
+                    view.scene = scene
+                    view.pointOfView = cameraNode
+                    self.players.removeAll()
+                    for clip in source.animations {
+                        let keyName = clip.name.lowercased()
+                        clip.animationPlayer.animation.repeatCount =
+                            (keyName == "idle" || keyName == "walk" || keyName == "jog" || keyName == "sprint") ? .infinity : 1
+                        scene.rootNode.addAnimationPlayer(clip.animationPlayer, forKey: clip.name)
+                        self.players[keyName] = clip.animationPlayer
+                    }
+                    self.loadedURL = url
+                    print("[CADE] Loaded \\(url.lastPathComponent): \\(self.players.count) animation clips")
+                    self.playFirst(matching: ["idle"])
+                }
+            }
+        }
+
+        func update(movement: CGSize, jump: Int, attack: Int, force: Int,
+                    dodge: Int, reloadToken: Int) {
+            if reloadToken != lastReloadToken {
+                lastReloadToken = reloadToken
+                loadCharacterIfNeeded()
+            }
+            if jump != lastJump {
+                lastJump = jump
+                playFirst(matching: ["jump takeoff", "jump"])
+                returnToMovement(after: 0.55, movement: movement)
+            }
+            if attack != lastAttack {
+                lastAttack = attack
+                playFirst(matching: ["sword combo a", "sword slash", "sword lunge"])
+                returnToMovement(after: 0.85, movement: movement)
+            }
+            if force != lastForce {
+                lastForce = force
+                playFirst(matching: ["spell charge", "force"])
+                returnToMovement(after: 0.75, movement: movement)
+            }
+            if dodge != lastDodge {
+                lastDodge = dodge
+                playFirst(matching: ["forward roll", "sword dash"])
+                returnToMovement(after: 0.7, movement: movement)
+            }
+            let strength = min(1, hypot(movement.width, movement.height) / 38)
+            let state = strength < 0.12 ? "idle" : (strength > 0.82 ? "sprint" : (strength > 0.38 ? "jog" : "walk"))
+            if state != lastMovementState {
+                lastMovementState = state
+                playFirst(matching: [state])
+            }
+        }
+
+        private func playFirst(matching names: [String]) {
+            guard let match = names.first(where: { players[$0] != nil }),
+                  let player = players[match] else { return }
+            actionGeneration += 1
+            for (name, other) in players where name != match {
+                other.stop()
+            }
+            player.play()
+        }
+
+        private func returnToMovement(after delay: Double, movement: CGSize) {
+            let generation = actionGeneration
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.actionGeneration == generation else { return }
+                let strength = min(1, hypot(movement.width, movement.height) / 38)
+                let state = strength < 0.12 ? "idle" : (strength > 0.82 ? "sprint" : (strength > 0.38 ? "jog" : "walk"))
+                self.lastMovementState = state
+                self.playFirst(matching: [state])
+            }
         }
     }
 }
