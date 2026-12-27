@@ -212,6 +212,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 playerPosition = SIMD3(Float(px), Float(py), Float(pz))
                 enemyPosition = SIMD3(Float(ex), Float(ey), Float(ez))
                 enemyHealth = Float(health)
+                missionExtracted = saved["missionExtracted"] as? Bool ?? false
             }
         }
         let now = CACurrentMediaTime()
@@ -284,9 +285,12 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             }
             if enemyAttackWindup > 0 {
                 enemyAttackWindup = max(0, enemyAttackWindup - dt)
-                if enemyAttackWindup <= 0 && distance <= 2.35 && enemyStun <= 0 && playerHealth > 0 && dodgeTimer <= 0 {
-                    playerHealth = max(0, playerHealth - 12)
-                    playerDamageFlash = 0.32
+                if enemyAttackWindup <= 0 {
+                    // Every completed swing enters recovery, including dodged or out-of-range swings.
+                    if distance <= 2.35 && enemyStun <= 0 && playerHealth > 0 && dodgeTimer <= 0 {
+                        playerHealth = max(0, playerHealth - 12)
+                        playerDamageFlash = 0.32
+                    }
                     enemyAttackCooldown = 1.15
                 }
             }
