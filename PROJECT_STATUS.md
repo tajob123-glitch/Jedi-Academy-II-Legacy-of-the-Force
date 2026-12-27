@@ -14,7 +14,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Adopted an existing iOS OpenJK port as the mobile engine candidate.
 - [x] Pinned the iOS engine submodule to a fixed upstream commit.
 - [x] Identified Q3Map2 as the appropriate Jedi Academy map compiler and documented the JA compile profile.
-- [x] Added macOS/Xcode iOS build workflow. **Latest run remains queued; no iOS compilation result or IPA is available yet.**
+- [x] Added macOS/Xcode iOS build workflow. **The latest retry was cancelled before any build steps ran; no iOS compilation result or IPA is available yet.**
 - [x] Added Linux source validation and mission-manifest checks.
 - [x] Added the first original mission manifest and regression tests.
 - [x] A Linux OpenJK reference build has passed previously, but it compiles a separate OpenJK checkout, not this exact project tree.

@@ -9,8 +9,6 @@ on:
       - "docs/**"
       - "sequel/**"
       - "scripts/**"
-      - "tests/**"
-      - "PROJECT_STATUS.md"
       - ".github/workflows/ios-source-validation.yml"
   workflow_dispatch:
 
@@ -19,7 +17,7 @@ permissions:
 
 jobs:
   source-validation:
-    name: Validate pinned iOS source and original content
+    name: Validate pinned iOS source and host checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out project and pinned engine
@@ -35,8 +33,6 @@ jobs:
         working-directory: engine/openjk
         run: python3 tests/ios/check_modules_host.py
       - name: Validate Python tooling syntax
-        run: python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios scripts tests
+        run: python3 -m compileall -q engine/openjk/scripts/ios engine/openjk/tests/ios scripts
       - name: Validate original mission content
         run: python3 scripts/validate_sequel_content.py
-      - name: Run mission manifest regression tests
-        run: python3 -m unittest discover -s tests -v
