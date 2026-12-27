@@ -31,6 +31,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var enemyAttackWindup: Float = 0
     private var playerAttackCooldown: Float = 0
     private var forceCooldown: Float = 0
+    private var dodgeCooldown: Float = 0
+    private var dodgeTimer: Float = 0
+    private var dodgeDirection = SIMD3<Float>(0, 0, -1)
+    private var lastDodgePulse = 0
+    private var controllerDodgeWasPressed = false
     private var playerDamageFlash: Float = 0
     private var enemyStun: Float = 0
     private var yaw: Float = 0
@@ -109,7 +114,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         movementInput = SIMD2(max(-1, min(1, x)), max(-1, min(1, y)))
     }
 
-    func setActionPulses(jump: Int, attack: Int, force: Int, reset: Int = 0) {
+    func setActionPulses(jump: Int, attack: Int, force: Int, dodge: Int = 0, reset: Int = 0) {
         if reset != lastResetPulse {
             lastResetPulse = reset
             playerPosition = SIMD3<Float>(0, 0, 8)
@@ -123,6 +128,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             enemyAttackWindup = 0
             playerAttackCooldown = 0
             forceCooldown = 0
+            dodgeCooldown = 0
+            dodgeTimer = 0
+            lastDodgePulse = dodge
             playerDamageFlash = 0
             enemyStun = 0
             verticalVelocity = 0
@@ -142,6 +150,20 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             lastForcePulse = force
             performForcePush()
         }
+        if dodge != lastDodgePulse {
+            lastDodgePulse = dodge
+            performDodge()
+        }
+    }
+
+    private func performDodge() {
+        guard playerHealth > 0, !missionExtracted, dodgeCooldown <= 0 else { return }
+        let forward = SIMD3<Float>(-sin(yaw), 0, -cos(yaw))
+        let right = SIMD3<Float>(cos(yaw), 0, -sin(yaw))
+        let wish = right * movementInput.x + forward * -movementInput.y
+        dodgeDirection = simd_length_squared(wish) > 0.05 ? simd_normalize(wish) : forward
+        dodgeTimer = 0.38
+        dodgeCooldown = 1.25
     }
 
     private func performSaberAttack() {
@@ -227,10 +249,16 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             let forcePressed = pad.buttonY.isPressed
             if forcePressed && !controllerForceWasPressed { performForcePush() }
             controllerForceWasPressed = forcePressed
+            let dodgePressed = pad.buttonB.isPressed
+            if dodgePressed && !controllerDodgeWasPressed { performDodge() }
+            controllerDodgeWasPressed = dodgePressed
         }
         let terminal = playerHealth <= 0 || missionExtracted
         let wish = right * input.x + forward * -input.y
-        if !terminal && simd_length_squared(wish) > 0.001 {
+        if !terminal && dodgeTimer > 0 {
+            playerPosition += dodgeDirection * (10.5 * dt)
+            dodgeTimer = max(0, dodgeTimer - dt)
+        } else if !terminal && simd_length_squared(wish) > 0.001 {
             let inputStrength = min(1, simd_length(input))
             let sprinting = inputStrength > 0.82
             let moveSpeed: Float = sprinting ? 6.4 : 4.0
@@ -256,7 +284,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             }
             if enemyAttackWindup > 0 {
                 enemyAttackWindup = max(0, enemyAttackWindup - dt)
-                if enemyAttackWindup <= 0 && distance <= 2.35 && enemyStun <= 0 && playerHealth > 0 {
+                if enemyAttackWindup <= 0 && distance <= 2.35 && enemyStun <= 0 && playerHealth > 0 && dodgeTimer <= 0 {
                     playerHealth = max(0, playerHealth - 12)
                     playerDamageFlash = 0.32
                     enemyAttackCooldown = 1.15
@@ -277,13 +305,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         playerAttackCooldown = max(0, playerAttackCooldown - dt)
         forceCooldown = max(0, forceCooldown - dt)
+        dodgeCooldown = max(0, dodgeCooldown - dt)
         attackFlash = max(0, attackFlash - Double(dt))
         forceFlash = max(0, forceFlash - Double(dt))
         playerDamageFlash = max(0, playerDamageFlash - dt)
         if playerHealth <= 0 {
             movementInput = .zero
         }
-        let status = missionExtracted ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : (enemyHealth <= 0 ? "REACH THE EXTRACTION POINT" : (enemyAttackWindup > 0 ? "INCOMING STRIKE — EVADE" : (forceCooldown <= 0.02 ? "FORCE PUSH READY" : "ENGAGE THE RELAY GUARD"))))
+        let status = missionExtracted ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : (enemyHealth <= 0 ? "REACH THE EXTRACTION POINT" : (dodgeTimer > 0 ? "EVADING" : (enemyAttackWindup > 0 ? "INCOMING STRIKE — DODGE" : (dodgeCooldown <= 0.02 ? "DODGE READY" : (forceCooldown <= 0.02 ? "FORCE PUSH READY" : "ENGAGE THE RELAY GUARD"))))))
         if status != lastReportedStatus || now - lastStatusReportTime >= 0.15 {
             lastReportedStatus = status
             lastStatusReportTime = now

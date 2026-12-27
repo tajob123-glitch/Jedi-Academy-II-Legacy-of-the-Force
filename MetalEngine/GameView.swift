@@ -8,6 +8,7 @@ struct GameView: View {
     @State private var jumpPulse = 0
     @State private var attackPulse = 0
     @State private var forcePulse = 0
+    @State private var dodgePulse = 0
     @State private var resetPulse = 0
     @State private var missionStatus = "ENGAGE THE RELAY GUARD"
     @State private var playerHealth: Float = 100
@@ -20,7 +21,7 @@ struct GameView: View {
     var body: some View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
-                             attackPulse: attackPulse, forcePulse: forcePulse, resetPulse: resetPulse,
+                             attackPulse: attackPulse, forcePulse: forcePulse, dodgePulse: dodgePulse, resetPulse: resetPulse,
                              onStatusChange: { status, player, enemy, saber, force in
                                  missionStatus = status
                                  playerHealth = player
@@ -85,7 +86,10 @@ struct GameView: View {
                     MovementPad(value: $movement)
                     Spacer()
                     VStack(spacing: 12) {
-                        controlButton("FORCE", tint: .cyan) { forcePulse += 1 }
+                        HStack(spacing: 10) {
+                            controlButton("DODGE", tint: .yellow) { dodgePulse += 1 }
+                            controlButton("FORCE", tint: .cyan) { forcePulse += 1 }
+                        }
                         HStack(spacing: 12) {
                             controlButton("JUMP", tint: .white) { jumpPulse += 1 }
                             controlButton("SABER", tint: .red) { attackPulse += 1 }
@@ -197,6 +201,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let jumpPulse: Int
     let attackPulse: Int
     let forcePulse: Int
+    let dodgePulse: Int
     let resetPulse: Int
     let onStatusChange: (String, Float, Float, Float, Float) -> Void
 
@@ -223,7 +228,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     func updateUIView(_ uiView: MTKView, context: Context) {
         context.coordinator.renderer?.onStatusUpdate = onStatusChange
         context.coordinator.renderer?.setMovement(x: Float(movement.width / 38), y: Float(movement.height / 38))
-        context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse, reset: resetPulse)
+        context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse, dodge: dodgePulse, reset: resetPulse)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
