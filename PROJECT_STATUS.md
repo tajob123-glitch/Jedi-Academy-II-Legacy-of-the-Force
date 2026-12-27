@@ -2,13 +2,11 @@
 
 ## Project status
 
-This repository is the working development fork. Active work belongs on the `Development` branch. The original `master` branch is being kept as an untouched reference.
+This repository is the working development fork. Active work belongs on the `Development` branch. The original `master` branch remains an untouched reference.
 
-**Current stage: 0 — source audit and mobile-port planning (in progress).**
+**Current stage: 0 — source audit, candidate-baseline validation, and mobile-port planning.**
 
-The initial repository sanity workflow is passing. A follow-up inspection has confirmed that the checked-in Mac graphics path uses legacy AGL, the Windows path uses WGL, and the renderer is based on desktop OpenGL. This is not yet a compiler/build validation.
-
-The repository currently contains the legacy Jedi Academy source tree. It is not yet a playable iPhone build, and no iOS app target or modern mobile build pipeline has been verified.
+The checked-in repository contains the legacy Jedi Academy source tree. It does not yet contain a playable iPhone build, an Xcode project, a modern mobile build pipeline, or a verified build of this exact source tree.
 
 ## Target experience
 
@@ -21,9 +19,9 @@ The repository currently contains the legacy Jedi Academy source tree. It is not
 
 ## Development principles
 
-1. Preserve the upstream source and keep all active changes on `Development`.
+1. Preserve the upstream source and keep active changes on `Development`.
 2. Make small, reviewable commits; do not replace large engine subsystems without a working migration path.
-3. Build and test the existing engine before changing rendering, input, or gameplay.
+3. Build and test the exact source baseline before changing rendering, input, or gameplay.
 4. Keep platform-specific code isolated behind clear interfaces.
 5. Treat performance, memory use, thermal limits, and touch ergonomics as first-class mobile requirements.
 6. Do not bundle proprietary game data or third-party assets unless their licences explicitly allow it.
@@ -32,16 +30,16 @@ The repository currently contains the legacy Jedi Academy source tree. It is not
 ## Roadmap
 
 ### Stage 0 — Audit and foundations
-- [x] Map initial engine modules and inspect representative platform entry points, graphics, input, and audio files.
-- [x] Add a lightweight repository sanity workflow and confirm its first run passes.
-- [ ] Map all build dependencies and establish a reproducible engine compile.
-- [ ] Audit source history against upstream/OpenJK and choose the build baseline.
-- Establish repeatable desktop/Linux build checks in cloud CI.
-- Document the iOS toolchain gap and proposed port boundary.
+- [x] Map the legacy source layout and inspect representative platform entry points, graphics, input, and audio files.
+- [x] Add repository sanity checks.
+- [x] Run a successful Linux x86-64 single-player build of the maintained OpenJK candidate baseline in CI.
+- [ ] Reproduce a build of the exact legacy source tree in this repository.
+- [ ] Complete a file-level comparison between this source snapshot and the OpenJK candidate.
+- [x] Document the iOS toolchain gap and proposed mobile input/rendering boundaries.
 
 ### Stage 1 — First buildable baseline
-- Get a reproducible supported desktop build.
-- Identify the exact renderer, audio, filesystem, and input dependencies.
+- Establish a reproducible supported build of the selected source baseline.
+- Identify exact compiler versions, third-party dependencies, and runtime data requirements.
 - Separate platform services from gameplay code.
 
 ### Stage 2 — Mobile platform layer
@@ -68,18 +66,20 @@ The repository currently contains the legacy Jedi Academy source tree. It is not
 
 ## Latest validation
 
-- GitHub Actions run: `Source sanity checks` — **passed** on 2026-12-27.
-- Checks performed: required file presence and Python audit script execution.
-- Engine compile: **not yet attempted/verified**.
+- Repository source-sanity workflow: **passed** on 2026-12-27. This checks expected files and runs the Python audit script; it is not a game compile.
+- OpenJK candidate reference build: **passed** on Linux x86-64 on 2026-12-27. GitHub Actions run: https://github.com/tajob123-glitch/Jedi-Academy-II-Legacy-of-the-Force/actions/runs/52050080160
+- Important distinction: that workflow checks out `JACoders/OpenJK` into a separate CI directory and compiles that candidate. It does **not** compile the legacy source files stored in this repository.
+- Exact legacy source-tree compile: **not yet verified**.
 - Native iOS build: **not available yet**; no Xcode project or signed device build exists.
 
 ## Current limitations and risks
 
-- The checked-in Unix Makefile describes very old Linux, Mesa/Glide, and X11-era targets. It is not an iOS build configuration.
-- No iOS project, Xcode project, or mobile CI workflow has been verified in the current source tree.
-- Native iOS builds require Apple's toolchain on macOS. GitHub Codespaces is useful for source editing and Linux builds, but it cannot by itself produce a signed native iPhone app.
+- The checked-in Unix Makefile is an old Quake 3-era build file with historical Linux/Mesa/Glide/X11 assumptions. It is not a modern iOS build configuration.
+- The checked-in Mac graphics path uses legacy AGL; the Windows path uses WGL; the renderer is based on desktop OpenGL.
+- Native iOS builds require Apple's toolchain on macOS. Linux Codespaces is useful for source editing and Linux checks, but cannot by itself produce a signed iPhone app.
+- A source checkout is not a complete installable game; required retail asset archives have not been established as present or distributable.
 - The source-code licence does not grant rights to Star Wars trademarks, characters, proprietary game data, or commercial game assets. Any public release requires a separate rights review.
 
 ## Definition of the first playable milestone
 
-The first milestone is complete only when an installable iPhone build launches, starts a test level, allows the player to move and fight using both touch and a connected controller, and can be restarted without crashing. A source-code change or a successful Linux compile alone does not meet this definition.
+The first milestone is complete only when an installable iPhone build launches, starts a test level, allows the player to move and fight using both touch and a connected controller, and can be restarted without crashing. A source-code change or successful Linux reference compile alone does not meet this definition.
