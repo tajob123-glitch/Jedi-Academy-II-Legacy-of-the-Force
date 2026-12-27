@@ -163,6 +163,13 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         let now = CACurrentMediaTime()
         let dt = Float(min(0.05, max(0, now - lastFrameTime)))
         lastFrameTime = now
+
+        // Keep all encounter motion inside the relay's walkable floor footprint.
+        // Side platforms are raised scenery until dedicated stair/platform collision is added.
+        playerPosition.x = min(10.2, max(-10.2, playerPosition.x))
+        playerPosition.z = min(23.0, max(-23.0, playerPosition.z))
+        enemyPosition.x = min(10.2, max(-10.2, enemyPosition.x))
+        enemyPosition.z = min(23.0, max(-23.0, enemyPosition.z))
         let forward = SIMD3<Float>(-sin(yaw), 0, -cos(yaw))
         let right = SIMD3<Float>(cos(yaw), 0, -sin(yaw))
         var input = movementInput
@@ -217,6 +224,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             let distance = simd_length(toPlayer)
             if enemyStun <= 0 && distance > 1.65 && distance < 30 {
                 enemyPosition += simd_normalize(toPlayer) * (1.35 * dt)
+                enemyPosition.x = min(10.2, max(-10.2, enemyPosition.x))
+                enemyPosition.z = min(23.0, max(-23.0, enemyPosition.z))
             }
             if enemyStun <= 0 && distance <= 2.05 && enemyAttackCooldown <= 0 && playerHealth > 0 {
                 playerHealth = max(0, playerHealth - 12)
