@@ -60,7 +60,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var lastSaveTime = 0.0
     private var lastReportedStatus = ""
     private var lastStatusReportTime = 0.0
-    var onStatusUpdate: ((String, Float, Float, Float, Float) -> Void)?
+    var onStatusUpdate: ((String, Float, Float, Float, Float, Float) -> Void)?
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -322,7 +322,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             lastStatusReportTime = now
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.onStatusUpdate?(status, self.playerHealth, self.enemyHealth, self.playerAttackCooldown, self.forceCooldown)
+                self.onStatusUpdate?(status, self.playerHealth, self.enemyHealth, self.playerAttackCooldown, self.forceCooldown, self.dodgeCooldown)
             }
         }
         if now - lastSaveTime >= 1.0 {

@@ -15,6 +15,7 @@ struct GameView: View {
     @State private var enemyHealth: Float = 100
     @State private var saberCooldown: Float = 0
     @State private var forceCooldown: Float = 0
+    @State private var dodgeCooldown: Float = 0
     @State private var showingCharacterImporter = false
     @State private var characterImportStatus = ""
 
@@ -22,12 +23,13 @@ struct GameView: View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
                              attackPulse: attackPulse, forcePulse: forcePulse, dodgePulse: dodgePulse, resetPulse: resetPulse,
-                             onStatusChange: { status, player, enemy, saber, force in
+                             onStatusChange: { status, player, enemy, saber, force, dodge in
                                  missionStatus = status
                                  playerHealth = player
                                  enemyHealth = enemy
                                  saberCooldown = saber
                                  forceCooldown = force
+                                 dodgeCooldown = dodge
                              })
                 .ignoresSafeArea()
 
@@ -71,6 +73,7 @@ struct GameView: View {
                         HStack(spacing: 8) {
                             abilityMeter("SABER", cooldown: saberCooldown, duration: 0.42, tint: .red)
                             abilityMeter("FORCE", cooldown: forceCooldown, duration: 2.5, tint: .cyan)
+                            abilityMeter("DODGE", cooldown: dodgeCooldown, duration: 1.25, tint: .yellow)
                         }
                     }
                     Spacer()
@@ -203,7 +206,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let forcePulse: Int
     let dodgePulse: Int
     let resetPulse: Int
-    let onStatusChange: (String, Float, Float, Float, Float) -> Void
+    let onStatusChange: (String, Float, Float, Float, Float, Float) -> Void
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
