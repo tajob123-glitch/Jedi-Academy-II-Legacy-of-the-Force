@@ -12,6 +12,9 @@ required = [
     "PROJECT_STATUS.md",
     "docs/TECHNICAL_AUDIT.md",
     "docs/IOS_PORT_PLAN.md",
+    "docs/ENGINE_BASELINE_DECISION.md",
+    "docs/MOBILE_INPUT_RENDERER_DESIGN.md",
+    ".github/workflows/openjk-reference-build.yml",
 ]
 missing = [path for path in required if not (root / path).is_file()]
 if missing:
