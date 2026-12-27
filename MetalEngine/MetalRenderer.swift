@@ -49,6 +49,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private let saveKey = "LegacyOfTheForce.RelaySave.v1"
     private var hasLoadedSave = false
     private var lastSaveTime = 0.0
+    private var lastReportedStatus = ""
+    var onStatusUpdate: ((String, Float, Float) -> Void)?
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -109,6 +111,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             enemyPosition = SIMD3<Float>(0, 0, -7)
             enemyHealth = 100
             playerHealth = 100
+            lastReportedStatus = ""
             enemyAttackCooldown = 0.8
             playerDamageFlash = 0
             enemyStun = 0
@@ -187,13 +190,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             }
             controllerForceWasPressed = forcePressed
         }
+        let terminal = playerHealth <= 0 || enemyHealth <= 0
         let wish = right * input.x + forward * -input.y
-        if simd_length_squared(wish) > 0.001 {
+        if !terminal && simd_length_squared(wish) > 0.001 {
             playerPosition += simd_normalize(wish) * (4.0 * dt)
             playerPosition.x = min(10.2, max(-10.2, playerPosition.x))
             playerPosition.z = min(23.0, max(-23.0, playerPosition.z))
         }
-        if enemyHealth > 0 {
+        if enemyHealth > 0 && playerHealth > 0 {
             enemyAttackCooldown = max(0, enemyAttackCooldown - dt)
             enemyStun = max(0, enemyStun - dt)
             let toPlayer = playerPosition - enemyPosition
@@ -221,6 +225,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         playerDamageFlash = max(0, playerDamageFlash - dt)
         if playerHealth <= 0 {
             movementInput = .zero
+        }
+        let status = enemyHealth <= 0 ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : "ENGAGE THE RELAY GUARD")
+        if status != lastReportedStatus {
+            lastReportedStatus = status
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.onStatusUpdate?(status, self.playerHealth, self.enemyHealth)
+            }
         }
         if now - lastSaveTime >= 1.0 {
             lastSaveTime = now
