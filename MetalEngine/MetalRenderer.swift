@@ -25,6 +25,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var actorBuffer: MTLBuffer
     private var enemyPosition = SIMD3<Float>(0, 0, -7)
     private var enemyHealth: Float = 100
+    private var playerHealth: Float = 100
+    private var enemyAttackCooldown: Float = 0.8
+    private var playerDamageFlash: Float = 0
     private var enemyStun: Float = 0
     private var yaw: Float = 0
     private var pitch: Float = -0.12
@@ -105,6 +108,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             playerPosition = SIMD3<Float>(0, 0, 8)
             enemyPosition = SIMD3<Float>(0, 0, -7)
             enemyHealth = 100
+            playerHealth = 100
+            enemyAttackCooldown = 0.8
+            playerDamageFlash = 0
             enemyStun = 0
             verticalVelocity = 0
             grounded = true
@@ -142,6 +148,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                let pz = saved["pz"] as? Double, let ex = saved["ex"] as? Double,
                let ey = saved["ey"] as? Double, let ez = saved["ez"] as? Double,
                let health = saved["enemyHealth"] as? Double {
+                playerHealth = Float(saved["playerHealth"] as? Double ?? 100)
                 playerPosition = SIMD3(Float(px), Float(py), Float(pz))
                 enemyPosition = SIMD3(Float(ex), Float(ey), Float(ez))
                 enemyHealth = Float(health)
@@ -187,11 +194,17 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             playerPosition.z = min(23.0, max(-23.0, playerPosition.z))
         }
         if enemyHealth > 0 {
+            enemyAttackCooldown = max(0, enemyAttackCooldown - dt)
             enemyStun = max(0, enemyStun - dt)
             let toPlayer = playerPosition - enemyPosition
             let distance = simd_length(toPlayer)
             if enemyStun <= 0 && distance > 1.65 && distance < 30 {
                 enemyPosition += simd_normalize(toPlayer) * (1.35 * dt)
+            }
+            if enemyStun <= 0 && distance <= 2.05 && enemyAttackCooldown <= 0 && playerHealth > 0 {
+                playerHealth = max(0, playerHealth - 12)
+                playerDamageFlash = 0.32
+                enemyAttackCooldown = 1.15
             }
         }
         if !grounded {
@@ -205,12 +218,16 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         attackFlash = max(0, attackFlash - Double(dt))
         forceFlash = max(0, forceFlash - Double(dt))
+        playerDamageFlash = max(0, playerDamageFlash - dt)
+        if playerHealth <= 0 {
+            movementInput = .zero
+        }
         if now - lastSaveTime >= 1.0 {
             lastSaveTime = now
             UserDefaults.standard.set([
                 "px": Double(playerPosition.x), "py": Double(playerPosition.y), "pz": Double(playerPosition.z),
                 "ex": Double(enemyPosition.x), "ey": Double(enemyPosition.y), "ez": Double(enemyPosition.z),
-                "enemyHealth": Double(enemyHealth)
+                "enemyHealth": Double(enemyHealth), "playerHealth": Double(playerHealth)
             ], forKey: saveKey)
         }
     }
@@ -236,7 +253,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
-        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth, playerHurt: playerDamageFlash > 0)
         if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
             actors.withUnsafeBytes { rawBuffer in
                 if let baseAddress = rawBuffer.baseAddress { memcpy(actorBuffer.contents(), baseAddress, rawBuffer.count) }
@@ -253,7 +270,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     // Smooth articulated silhouettes provide visible combatants without block-shaped props.
     private static func makeActorGeometry(player: SIMD3<Float>, enemy: SIMD3<Float>,
                                           enemyAlive: Bool, enemyStunned: Bool,
-                                          enemyHealth: Float) -> [Vertex] {
+                                          enemyHealth: Float, playerHurt: Bool) -> [Vertex] {
         var out: [Vertex] = []
         func ellipsoid(_ center: SIMD3<Float>, _ scale: SIMD3<Float>, _ color: SIMD4<Float>) {
             let rings = 8, segments = 12
@@ -289,7 +306,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if hostile { ellipsoid(root + SIMD3(0,1.42,0), SIMD3(0.38 * max(0,health/100),0.035,0.035), SIMD4(0.9,0.12,0.08,1)) }
             if stunned { ellipsoid(root + SIMD3(0,1.52,0), SIMD3(0.12,0.06,0.12), SIMD4(0.2,0.8,1,1)) }
         }
-        humanoid(player, hostile: false, health: 100, stunned: false)
+        humanoid(player, hostile: false, health: 100, stunned: playerHurt)
         if enemyAlive { humanoid(enemy, hostile: true, health: enemyHealth, stunned: enemyStunned) }
         return out
     }
