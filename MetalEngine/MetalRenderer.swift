@@ -583,12 +583,12 @@ struct SkeletonJoint {
 }
 
 enum SkeletalPoseSampler {
-    /// Returns skinning matrices in skeleton order: global animated transform * inverse bind.
-    /// Joints without animation tracks retain their authored rest transform.
-    static func skinningPalette(clip: SkeletalAnimationClip,
-                                skeleton: [SkeletonJoint],
-                                time: Float,
-                                looping: Bool) -> [simd_float4x4] {
+    /// Samples one local-space transform per joint, preserving authored rest poses
+    /// for joints that have no channel in the selected clip.
+    static func localPose(clip: SkeletalAnimationClip,
+                          skeleton: [SkeletonJoint],
+                          time: Float,
+                          looping: Bool) -> [JointTransform] {
         let sampleTime = clip.sampleTime(time, looping: looping)
         var local = skeleton.map { $0.bindTransform }
         for track in clip.tracks where track.jointIndex >= 0 && track.jointIndex < skeleton.count {
@@ -596,17 +596,30 @@ enum SkeletalPoseSampler {
                 local[track.jointIndex] = transform
             }
         }
+        return local
+    }
 
+    /// Returns skinning matrices in skeleton order: global animated transform * inverse bind.
+    static func skinningPalette(clip: SkeletalAnimationClip,
+                                skeleton: [SkeletonJoint],
+                                time: Float,
+                                looping: Bool) -> [simd_float4x4] {
+        skinningPalette(localPose: localPose(clip: clip, skeleton: skeleton, time: time, looping: looping),
+                        skeleton: skeleton)
+    }
+
+    /// Builds a palette from a blended local pose.
+    static func skinningPalette(localPose: [JointTransform],
+                                skeleton: [SkeletonJoint]) -> [simd_float4x4] {
+        guard localPose.count == skeleton.count else { return [] }
         var global = Array(repeating: matrix_identity_float4x4, count: skeleton.count)
         var palette = Array(repeating: matrix_identity_float4x4, count: skeleton.count)
         for index in skeleton.indices {
             let parent = skeleton[index].parentIndex
-            // The importer must order parents before children. Invalid parents safely
-            // become roots rather than indexing an unrelated joint.
             if parent >= 0 && parent < index {
-                global[index] = global[parent] * local[index].matrix
+                global[index] = global[parent] * localPose[index].matrix
             } else {
-                global[index] = local[index].matrix
+                global[index] = localPose[index].matrix
             }
             palette[index] = global[index] * skeleton[index].inverseBindMatrix
         }
@@ -622,6 +635,92 @@ enum SkeletalPoseSampler {
     }
 }
 
+
+// MARK: - Character animation state and transitions
+
+/// Semantic animation states expected from a character asset. The importer maps
+/// source clip names to these states without changing the source skeleton.
+enum CharacterAnimationState: String, CaseIterable {
+    case idle
+    case walk
+    case run
+    case jump
+    case attack
+    case hit
+    case defeat
+
+    var loopsByDefault: Bool {
+        switch self {
+        case .idle, .walk, .run: return true
+        case .jump, .attack, .hit, .defeat: return false
+        }
+    }
+}
+
+/// Small clip player with cross-fades. It deliberately operates on local joint
+/// transforms so clips can be blended before hierarchy evaluation and skinning.
+struct CharacterAnimationController {
+    private(set) var state: CharacterAnimationState = .idle
+    private(set) var previousState: CharacterAnimationState?
+    private(set) var playbackTime: Float = 0
+    private(set) var previousPlaybackTime: Float = 0
+    private(set) var blendElapsed: Float = 0
+    private(set) var blendDuration: Float = 0
+    private(set) var looping = true
+    private(set) var previousLooping = true
+
+    mutating func play(_ nextState: CharacterAnimationState,
+                       fadeDuration: Float = 0.18,
+                       looping overrideLooping: Bool? = nil) {
+        guard nextState != state else { return }
+        previousState = state
+        previousPlaybackTime = playbackTime
+        previousLooping = looping
+        state = nextState
+        playbackTime = 0
+        looping = overrideLooping ?? nextState.loopsByDefault
+        blendElapsed = 0
+        blendDuration = max(0, fadeDuration)
+        if blendDuration <= 0 {
+            previousState = nil
+        }
+    }
+
+    mutating func advance(deltaTime: Float) {
+        let step = max(0, min(deltaTime, 0.1))
+        playbackTime += step
+        if previousState != nil {
+            previousPlaybackTime += step
+            blendElapsed = min(blendDuration, blendElapsed + step)
+            if blendElapsed >= blendDuration {
+                previousState = nil
+            }
+        }
+    }
+
+    func skinningPalette(clips: [CharacterAnimationState: SkeletalAnimationClip],
+                         skeleton: [SkeletonJoint]) -> [simd_float4x4]? {
+        guard let currentClip = clips[state] else { return nil }
+        let currentPose = SkeletalPoseSampler.localPose(
+            clip: currentClip, skeleton: skeleton, time: playbackTime, looping: looping
+        )
+        var blendedPose = currentPose
+
+        if let oldState = previousState,
+           let oldClip = clips[oldState],
+           blendDuration > 0 {
+            let oldPose = SkeletalPoseSampler.localPose(
+                clip: oldClip, skeleton: skeleton,
+                time: previousPlaybackTime, looping: previousLooping
+            )
+            let amount = min(1, max(0, blendElapsed / blendDuration))
+            blendedPose = oldPose.indices.map {
+                JointTransform.interpolate(oldPose[$0], currentPose[$0], t: amount)
+            }
+        }
+        return SkeletalPoseSampler.skinningPalette(localPose: blendedPose, skeleton: skeleton)
+    }
+}
 
 /// Loads authored USD/USDZ meshes through Model I/O. Production characters must
 /// retain their source skeletons and animation clips; this static mesh path is
