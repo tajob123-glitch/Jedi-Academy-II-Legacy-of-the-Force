@@ -92,7 +92,7 @@ def validate(path: Path) -> list[str]:
             if target and objective.get("type") in {"interact", "reach_marker"} and target not in named:
                 errors.append(f"{map_path}: objective {objective.get('id')} references missing map target {target}")
         trigger_targets = {e.get("target") for e in entities if e.get("classname") in {"trigger_once", "func_button"}}
-        relay_names = {e.get("targetname") for e in entities if e.get("classname") == "target_relay"}\n        relay_targets = {e.get("target") for e in entities if e.get("classname") == "target_relay"}
+        relay_targets = {e.get("target") for e in entities if e.get("classname") == "target_relay"}
         for encounter in encounters:
             marker = encounter.get("spawn_marker")
             if marker not in relay_targets and marker not in trigger_targets:
