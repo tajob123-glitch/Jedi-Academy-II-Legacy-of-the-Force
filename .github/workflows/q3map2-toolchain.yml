@@ -5,6 +5,7 @@ on:
     branches: [openjk-mobile]
     paths:
       - ".github/workflows/q3map2-toolchain.yml"
+      - "sequel/maps/**"
   workflow_dispatch:
 
 permissions:
@@ -12,9 +13,11 @@ permissions:
 
 jobs:
   build-q3map2:
-    name: Build Jedi Academy map compiler
+    name: Build and compile Abandoned Relay greybox
     runs-on: ubuntu-24.04
     steps:
+      - name: Check out project source
+        uses: actions/checkout@v4
       - name: Install compiler dependencies
         run: |
           sudo apt-get update
@@ -36,11 +39,18 @@ jobs:
           test -f q3map2/tools/quake3/q3map2/game_ja.h
           q3map2-build/q3map2 -help > q3map2-help.txt 2>&1 || true
           grep -q -- "-game" q3map2-help.txt
-      - name: Upload compiler and help output
+      - name: Compile Abandoned Relay geometry
+        run: |
+          mkdir -p build/relay
+          q3map2-build/q3map2 -v -game ja -fs_basepath "$GITHUB_WORKSPACE" -fs_game base -bsp -meta sequel/maps/the_abandoned_relay.map
+          test -s sequel/maps/the_abandoned_relay.bsp
+          cp sequel/maps/the_abandoned_relay.bsp build/relay/the_abandoned_relay.bsp
+      - name: Upload compiler and compiled greybox
         uses: actions/upload-artifact@v4
         with:
-          name: q3map2-linux-toolchain
+          name: q3map2-abandoned-relay-greybox
           path: |
             q3map2-build/q3map2
             q3map2-help.txt
+            build/relay/the_abandoned_relay.bsp
           retention-days: 14
