@@ -11,6 +11,8 @@ struct GameView: View {
     @State private var missionStatus = "ENGAGE THE RELAY GUARD"
     @State private var playerHealth: Float = 100
     @State private var enemyHealth: Float = 100
+    @State private var saberCooldown: Float = 0
+    @State private var forceCooldown: Float = 0
 
     var body: some View {
         ZStack {
@@ -51,6 +53,13 @@ struct GameView: View {
                 HStack(spacing: 18) {
                     statusMeter("JEDI", value: playerHealth, tint: .cyan)
                     statusMeter("GUARD", value: enemyHealth, tint: .red)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("ABILITIES").font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(.white.opacity(0.75))
+                        HStack(spacing: 8) {
+                            abilityMeter("SABER", cooldown: saberCooldown, duration: 0.42, tint: .red)
+                            abilityMeter("FORCE", cooldown: forceCooldown, duration: 2.5, tint: .cyan)
+                        }
+                    }
                     Spacer()
                     Text(missionStatus)
                         .font(.system(size: 10, weight: .black, design: .monospaced))
@@ -83,6 +92,16 @@ struct GameView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(.white.opacity(0.75))
             ProgressView(value: Double(max(0, value)), total: 100).tint(tint).frame(width: 112)
+        }
+    }
+
+    private func abilityMeter(_ title: String, cooldown: Float, duration: Float, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(cooldown <= 0.02 ? "READY" : title)
+                .font(.system(size: 7, weight: .bold, design: .monospaced))
+                .foregroundStyle(cooldown <= 0.02 ? tint : .white.opacity(0.7))
+            ProgressView(value: Double(max(0, duration - cooldown)), total: Double(duration))
+                .tint(tint).frame(width: 48)
         }
     }
 
@@ -130,7 +149,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let attackPulse: Int
     let forcePulse: Int
     let resetPulse: Int
-    let onStatusChange: (String, Float, Float) -> Void
+    let onStatusChange: (String, Float, Float, Float, Float) -> Void
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
