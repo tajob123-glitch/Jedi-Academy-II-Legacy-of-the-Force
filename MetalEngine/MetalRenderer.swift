@@ -73,6 +73,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var lastReportedStatus = ""
     private var lastStatusReportTime = 0.0
     var onStatusUpdate: ((String, Float, Float, Float, Float, Float) -> Void)?
+    var onCharacterTransform: ((SIMD3<Float>, Float, Float) -> Void)?
+    private var lastCharacterTransformReportTime: CFTimeInterval = 0
 
     init?(view: MTKView) {
         guard let device = view.device,
@@ -368,6 +370,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
               let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
 
         updateSimulation()
+        let transformNow = CACurrentMediaTime()
+        if transformNow - lastCharacterTransformReportTime >= 1.0 / 30.0 {
+            lastCharacterTransformReportTime = transformNow
+            onCharacterTransform?(playerPosition, yaw, pitch)
+        }
         let aspect = Float(view.drawableSize.width / max(view.drawableSize.height, 1))
         let projection = Self.perspective(fov: 62 * .pi / 180, aspect: aspect, near: 0.1, far: 180)
         let target = playerPosition + SIMD3<Float>(0, 2.1, 0)
