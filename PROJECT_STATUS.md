@@ -4,7 +4,9 @@
 
 This repository is the working development fork. Active work belongs on the `Development` branch. The original `master` branch is being kept as an untouched reference.
 
-**Current stage: 0 — source audit and mobile-port planning.**
+**Current stage: 0 — source audit and mobile-port planning (in progress).**
+
+The initial repository sanity workflow is passing. A follow-up inspection has confirmed that the checked-in Mac graphics path uses legacy AGL, the Windows path uses WGL, and the renderer is based on desktop OpenGL. This is not yet a compiler/build validation.
 
 The repository currently contains the legacy Jedi Academy source tree. It is not yet a playable iPhone build, and no iOS app target or modern mobile build pipeline has been verified.
 
@@ -30,7 +32,10 @@ The repository currently contains the legacy Jedi Academy source tree. It is not
 ## Roadmap
 
 ### Stage 0 — Audit and foundations
-- Map engine modules, platform code, asset expectations, and build dependencies.
+- [x] Map initial engine modules and inspect representative platform entry points, graphics, input, and audio files.
+- [x] Add a lightweight repository sanity workflow and confirm its first run passes.
+- [ ] Map all build dependencies and establish a reproducible engine compile.
+- [ ] Audit source history against upstream/OpenJK and choose the build baseline.
 - Establish repeatable desktop/Linux build checks in cloud CI.
 - Document the iOS toolchain gap and proposed port boundary.
 
@@ -60,6 +65,13 @@ The repository currently contains the legacy Jedi Academy source tree. It is not
 ### Stage 5 — Expand the game
 - Larger streamed environments, NPCs, quests, vehicles, creatures, and travel.
 - Campaign, voice acting, cinematics, and additional worlds.
+
+## Latest validation
+
+- GitHub Actions run: `Source sanity checks` — **passed** on 2026-12-27.
+- Checks performed: required file presence and Python audit script execution.
+- Engine compile: **not yet attempted/verified**.
+- Native iOS build: **not available yet**; no Xcode project or signed device build exists.
 
 ## Current limitations and risks
 
