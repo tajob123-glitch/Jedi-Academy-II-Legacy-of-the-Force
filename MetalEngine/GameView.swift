@@ -2,41 +2,100 @@ import SwiftUI
 import MetalKit
 
 struct GameView: View {
+    @State private var movement = CGSize.zero
+    @State private var jumpPulse = 0
+    @State private var attackPulse = 0
+    @State private var forcePulse = 0
+
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            MetalGameSurface()
+        ZStack {
+            MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
+                             attackPulse: attackPulse, forcePulse: forcePulse)
                 .ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 5) {
-                Text("LEGACY OF THE FORCE")
-                    .font(.system(size: 12, weight: .black, design: .rounded))
-                    .tracking(2.4)
-                Text("THE ABANDONED RELAY  ·  PROTOTYPE")
-                    .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.65))
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 14)
-            .allowsHitTesting(false)
+
             VStack {
-                Spacer()
-                HStack {
-                    Text("DRAG TO LOOK")
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("LEGACY OF THE FORCE")
+                            .font(.system(size: 12, weight: .black, design: .rounded))
+                            .tracking(2.4)
+                        Text("THE ABANDONED RELAY")
+                            .font(.system(size: 9, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
                     Spacer()
-                    Text("METAL RENDERER")
+                    Text("PROTOTYPE")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .tracking(1.5)
+                        .foregroundStyle(.cyan)
                 }
-                .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                .tracking(1.4)
-                .foregroundStyle(.white.opacity(0.55))
-                .padding(.horizontal, 18)
-                .padding(.bottom, 16)
+                .padding(.horizontal, 20)
+                .padding(.top, 15)
+                Spacer()
+                HStack(alignment: .bottom) {
+                    MovementPad(value: $movement)
+                    Spacer()
+                    VStack(spacing: 12) {
+                        controlButton("FORCE", tint: .cyan) { forcePulse += 1 }
+                        HStack(spacing: 12) {
+                            controlButton("JUMP", tint: .white) { jumpPulse += 1 }
+                            controlButton("SABER", tint: .red) { attackPulse += 1 }
+                        }
+                    }
+                }
+                .padding(.horizontal, 22)
+                .padding(.bottom, 22)
             }
-            .allowsHitTesting(false)
         }
         .background(Color.black)
+        .preferredColorScheme(.dark)
+    }
+
+    private func controlButton(_ title: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 10, weight: .black, design: .rounded))
+                .tracking(1)
+                .foregroundStyle(.white)
+                .frame(width: 66, height: 66)
+                .background(.black.opacity(0.48), in: Circle())
+                .overlay(Circle().stroke(tint.opacity(0.8), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MovementPad: View {
+    @Binding var value: CGSize
+    @State private var origin = CGSize.zero
+
+    var body: some View {
+        ZStack {
+            Circle().fill(.black.opacity(0.35)).frame(width: 124, height: 124)
+            Circle().stroke(.white.opacity(0.45), lineWidth: 1.5).frame(width: 124, height: 124)
+            Circle().fill(.white.opacity(0.72)).frame(width: 48, height: 48)
+                .offset(value)
+        }
+        .contentShape(Circle())
+        .gesture(DragGesture(minimumDistance: 0)
+            .onChanged { gesture in
+                let dx = gesture.translation.width
+                let dy = gesture.translation.height
+                let length = max(1, hypot(dx, dy))
+                let scale = min(1, 38 / length)
+                value = CGSize(width: dx * scale, height: dy * scale)
+            }
+            .onEnded { _ in value = .zero })
+        .accessibilityLabel("Movement joystick")
     }
 }
 
 private struct MetalGameSurface: UIViewRepresentable {
+    let movement: CGSize
+    let jumpPulse: Int
+    let attackPulse: Int
+    let forcePulse: Int
+
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
         view.colorPixelFormat = .bgra8Unorm
@@ -50,11 +109,15 @@ private struct MetalGameSurface: UIViewRepresentable {
         context.coordinator.renderer = renderer
         view.delegate = renderer
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.drag(_:)))
+        pan.maximumNumberOfTouches = 1
         view.addGestureRecognizer(pan)
         return view
     }
 
-    func updateUIView(_ uiView: MTKView, context: Context) {}
+    func updateUIView(_ uiView: MTKView, context: Context) {
+        context.coordinator.renderer?.setMovement(x: Float(movement.width / 38), y: Float(movement.height / 38))
+        context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse)
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
