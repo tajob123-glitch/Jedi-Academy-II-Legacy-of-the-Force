@@ -1,7 +1,7 @@
 name: Metal iOS build
 on:
   push:
-    branches: [metal-engine]
+    branches: [metal-engine, character-model-rendering]
     paths:
       - 'MetalEngine/**'
       - 'LegacyMetal.xcodeproj/**'
