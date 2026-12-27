@@ -49,6 +49,24 @@ class MissionManifestTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("marker ids must be unique", result.stdout)
 
+    def test_player_spawn_must_use_player_spawn_role(self):
+        self.payload["player"]["spawn"] = "relay_exit"
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("player_spawn marker", result.stdout)
+
+    def test_enemy_spawn_must_use_enemy_spawn_role(self):
+        self.payload["encounters"][0]["spawn_marker"] = "relay_entry"
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("enemy_spawn marker", result.stdout)
+
+    def test_non_string_marker_reference_fails_cleanly(self):
+        self.payload["objectives"][0]["target"] = ["relay_control_room"]
+        result = self.run_validator(self.payload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown marker", result.stdout)
+
     def test_non_object_root_fails_cleanly(self):
         result = self.run_validator(["not", "a", "mission"])
         self.assertNotEqual(result.returncode, 0)
