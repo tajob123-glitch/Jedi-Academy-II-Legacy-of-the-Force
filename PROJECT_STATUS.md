@@ -13,6 +13,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Preserved the original project branches; active changes are isolated to `openjk-mobile`.
 - [x] Adopted an existing iOS OpenJK port as the mobile engine candidate.
 - [x] Pinned the iOS engine submodule to a fixed upstream commit.
+- [x] Identified Q3Map2 as the appropriate Jedi Academy map compiler and documented the JA compile profile.
 - [x] Added macOS/Xcode iOS build workflow. **Latest run remains queued; no iOS compilation result or IPA is available yet.**
 - [x] Added Linux source validation and mission-manifest checks.
 - [x] Added the first original mission manifest and regression tests.
@@ -22,6 +23,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 
 - [ ] A successful compile of the pinned iOS engine.
 - [ ] An installable or signed iPhone build.
+- [ ] A reproducible Q3Map2 tool installation and successful BSP compile.
 - [ ] Loading the mission manifest inside the game.
 - [ ] A playable original mission, new combat logic, or original campaign content.
 - [ ] New planets, vehicles, mounts, spacecraft, or voiced dialogue.
