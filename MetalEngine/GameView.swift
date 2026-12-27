@@ -1,6 +1,7 @@
 import SwiftUI
 import MetalKit
 import GameController
+import UniformTypeIdentifiers
 
 struct GameView: View {
     @State private var movement = CGSize.zero
@@ -13,6 +14,8 @@ struct GameView: View {
     @State private var enemyHealth: Float = 100
     @State private var saberCooldown: Float = 0
     @State private var forceCooldown: Float = 0
+    @State private var showingCharacterImporter = false
+    @State private var characterImportStatus = ""
 
     var body: some View {
         ZStack {
@@ -41,11 +44,18 @@ struct GameView: View {
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
                             .tracking(1.5)
                             .foregroundStyle(.cyan)
-                        Button("RESTART MISSION") { resetPulse += 1 }
-                            .font(.system(size: 9, weight: .bold, design: .monospaced))
-                            .padding(.horizontal, 10).padding(.vertical, 7)
-                            .background(.black.opacity(0.55), in: Capsule())
-                            .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+                        HStack(spacing: 7) {
+                            Button("IMPORT CHARACTER") { showingCharacterImporter = true }
+                                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 9).padding(.vertical, 7)
+                                .background(.black.opacity(0.55), in: Capsule())
+                                .overlay(Capsule().stroke(.cyan.opacity(0.75), lineWidth: 1))
+                            Button("RESTART") { resetPulse += 1 }
+                                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 9).padding(.vertical, 7)
+                                .background(.black.opacity(0.55), in: Capsule())
+                                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -86,6 +96,43 @@ struct GameView: View {
         }
         .background(Color.black)
         .preferredColorScheme(.dark)
+        .fileImporter(isPresented: $showingCharacterImporter,
+                      allowedContentTypes: [UTType(filenameExtension: "usdz")!, UTType(filenameExtension: "usd")!],
+                      allowsMultipleSelection: true) { result in
+            importCharacterFiles(result)
+        }
+        .overlay(alignment: .top) {
+            if !characterImportStatus.isEmpty {
+                Text(characterImportStatus)
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .padding(9)
+                    .background(.black.opacity(0.82), in: Capsule())
+                    .padding(.top, 78)
+            }
+        }
+    }
+
+    private func importCharacterFiles(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let folder = documents.appendingPathComponent("Characters", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var imported = 0
+            for source in urls {
+                let hasAccess = source.startAccessingSecurityScopedResource()
+                defer { if hasAccess { source.stopAccessingSecurityScopedResource() } }
+                let destination = folder.appendingPathComponent(source.lastPathComponent)
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.removeItem(at: destination)
+                }
+                try FileManager.default.copyItem(at: source, to: destination)
+                imported += 1
+            }
+            characterImportStatus = "IMPORTED \(imported) CHARACTER FILE(S) — RESTART TO LOAD"
+        } catch {
+            characterImportStatus = "IMPORT FAILED: \(error.localizedDescription)"
+        }
     }
 
     private func statusMeter(_ title: String, value: Float, tint: Color) -> some View {
