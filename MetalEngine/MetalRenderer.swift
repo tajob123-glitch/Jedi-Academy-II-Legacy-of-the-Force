@@ -146,10 +146,19 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         guard playerHealth > 0, enemyHealth > 0, playerAttackCooldown <= 0 else { return }
         attackFlash = 0.22
         playerAttackCooldown = 0.42
-        if simd_distance(playerPosition, enemyPosition) < 3.4 {
+        if canSaberHitEnemy() {
             enemyHealth = max(0, enemyHealth - 34)
             enemyStun = 0.7
         }
+    }
+
+    private func canSaberHitEnemy() -> Bool {
+        let toEnemy = enemyPosition - playerPosition
+        let distance = simd_length(toEnemy)
+        guard distance > 0.001 && distance < 3.4 else { return false }
+        let forward = SIMD3<Float>(-sin(yaw), 0, -cos(yaw))
+        let direction = simd_normalize(SIMD3<Float>(toEnemy.x, 0, toEnemy.z))
+        return simd_dot(forward, direction) > 0.2
     }
 
     private func performForcePush() {
