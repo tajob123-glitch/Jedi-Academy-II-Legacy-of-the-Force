@@ -50,6 +50,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var hasLoadedSave = false
     private var lastSaveTime = 0.0
     private var lastReportedStatus = ""
+    private var lastStatusReportTime = 0.0
     var onStatusUpdate: ((String, Float, Float) -> Void)?
 
     init?(view: MTKView) {
@@ -227,8 +228,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             movementInput = .zero
         }
         let status = enemyHealth <= 0 ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : "ENGAGE THE RELAY GUARD")
-        if status != lastReportedStatus {
+        if status != lastReportedStatus || now - lastStatusReportTime >= 0.15 {
             lastReportedStatus = status
+            lastStatusReportTime = now
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.onStatusUpdate?(status, self.playerHealth, self.enemyHealth)
