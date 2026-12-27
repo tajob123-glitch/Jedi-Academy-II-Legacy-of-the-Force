@@ -26,6 +26,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var enemyPosition = SIMD3<Float>(0, 0, -7)
     private var enemyHealth: Float = 100
     private var playerHealth: Float = 100
+    private var missionExtracted = false
     private var enemyAttackCooldown: Float = 0.8
     private var enemyAttackWindup: Float = 0
     private var playerAttackCooldown: Float = 0
@@ -115,6 +116,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             enemyPosition = SIMD3<Float>(0, 0, -7)
             enemyHealth = 100
             playerHealth = 100
+            missionExtracted = false
             lastReportedStatus = ""
             lastSaveTime = 0
             enemyAttackCooldown = 0.8
@@ -127,7 +129,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             grounded = true
             UserDefaults.standard.removeObject(forKey: saveKey)
         }
-        let missionEnded = playerHealth <= 0 || enemyHealth <= 0
+        let missionEnded = playerHealth <= 0 || missionExtracted
         if jump != lastJumpPulse {
             lastJumpPulse = jump
             if !missionEnded && grounded { verticalVelocity = 6.2; grounded = false }
@@ -216,7 +218,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             pitch = min(0.55, max(-0.65, pitch + lookY * 1.7 * dt))
 
             let jumpPressed = pad.buttonA.isPressed
-            let missionEnded = playerHealth <= 0 || enemyHealth <= 0
+            let missionEnded = playerHealth <= 0 || missionExtracted
             if jumpPressed && !controllerJumpWasPressed && grounded && !missionEnded { verticalVelocity = 6.2; grounded = false }
             controllerJumpWasPressed = jumpPressed
             let attackPressed = pad.buttonX.isPressed
@@ -226,7 +228,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             if forcePressed && !controllerForceWasPressed { performForcePush() }
             controllerForceWasPressed = forcePressed
         }
-        let terminal = playerHealth <= 0 || enemyHealth <= 0
+        let terminal = playerHealth <= 0 || missionExtracted
         let wish = right * input.x + forward * -input.y
         if !terminal && simd_length_squared(wish) > 0.001 {
             playerPosition += simd_normalize(wish) * (4.0 * dt)
@@ -258,6 +260,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                 }
             }
         }
+        if enemyHealth <= 0 && playerHealth > 0 && !missionExtracted && playerPosition.z <= -21.5 && abs(playerPosition.x) <= 3.5 {
+            missionExtracted = true
+        }
         if !grounded {
             verticalVelocity -= 17.0 * dt
             playerPosition.y += verticalVelocity * dt
@@ -275,7 +280,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if playerHealth <= 0 {
             movementInput = .zero
         }
-        let status = enemyHealth <= 0 ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : "ENGAGE THE RELAY GUARD")
+        let status = missionExtracted ? "MISSION COMPLETE" : (playerHealth <= 0 ? "YOU WERE DEFEATED" : (enemyHealth <= 0 ? "REACH THE EXTRACTION POINT" : "ENGAGE THE RELAY GUARD"))
         if status != lastReportedStatus || now - lastStatusReportTime >= 0.15 {
             lastReportedStatus = status
             lastStatusReportTime = now
@@ -289,7 +294,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             UserDefaults.standard.set([
                 "px": Double(playerPosition.x), "py": Double(playerPosition.y), "pz": Double(playerPosition.z),
                 "ex": Double(enemyPosition.x), "ey": Double(enemyPosition.y), "ez": Double(enemyPosition.z),
-                "enemyHealth": Double(enemyHealth), "playerHealth": Double(playerHealth)
+                "enemyHealth": Double(enemyHealth), "playerHealth": Double(playerHealth), "missionExtracted": missionExtracted
             ], forKey: saveKey)
         }
     }
