@@ -22,6 +22,10 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private let depthState: MTLDepthStencilState
     private var vertexBuffer: MTLBuffer
     private var vertexCount: Int
+    private var actorBuffer: MTLBuffer
+    private var enemyPosition = SIMD3<Float>(0, 0, -7)
+    private var enemyHealth: Float = 100
+    private var enemyStun: Float = 0
     private var yaw: Float = 0
     private var pitch: Float = -0.12
     private var cameraDistance: Float = 15
@@ -74,6 +78,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                                              length: vertices.count * MemoryLayout<Vertex>.stride,
                                              options: .storageModeShared) else { return nil }
         self.vertexBuffer = buffer
+        guard let actors = device.makeBuffer(length: 12000 * MemoryLayout<Vertex>.stride, options: .storageModeShared) else { return nil }
+        self.actorBuffer = actors
         super.init()
     }
 
@@ -94,10 +100,20 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         if attack != lastAttackPulse {
             lastAttackPulse = attack
             attackFlash = 0.22
+            if simd_distance(playerPosition, enemyPosition) < 3.4 && enemyHealth > 0 {
+                enemyHealth = max(0, enemyHealth - 34)
+                enemyStun = 0.7
+            }
         }
         if force != lastForcePulse {
             lastForcePulse = force
             forceFlash = 0.45
+            let away = enemyPosition - playerPosition
+            if simd_length(away) < 8 && enemyHealth > 0 {
+                enemyPosition += simd_normalize(away) * 3.0
+                enemyStun = 1.1
+                enemyHealth = max(0, enemyHealth - 18)
+            }
         }
     }
 
@@ -118,6 +134,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         let wish = right * input.x + forward * -input.y
         if simd_length_squared(wish) > 0.001 {
             playerPosition += simd_normalize(wish) * (4.0 * dt)
+        }
+        if enemyHealth > 0 {
+            enemyStun = max(0, enemyStun - dt)
+            let toPlayer = playerPosition - enemyPosition
+            let distance = simd_length(toPlayer)
+            if enemyStun <= 0 && distance > 1.65 && distance < 30 {
+                enemyPosition += simd_normalize(toPlayer) * (1.35 * dt)
+            }
         }
         if !grounded {
             verticalVelocity -= 17.0 * dt
@@ -153,9 +177,60 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
+        let actors = Self.makeActorGeometry(player: playerPosition, enemy: enemyPosition, enemyAlive: enemyHealth > 0, enemyStunned: enemyStun > 0, enemyHealth: enemyHealth)
+        if !actors.isEmpty && actors.count * MemoryLayout<Vertex>.stride <= actorBuffer.length {
+            memcpy(actorBuffer.contents(), actors, actors.count * MemoryLayout<Vertex>.stride)
+            encoder.setVertexBuffer(actorBuffer, offset: 0, index: 0)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: actors.count)
+        }
         encoder.endEncoding()
         command.present(drawable)
         command.commit()
+    }
+
+
+    // Smooth articulated silhouettes provide visible combatants without block-shaped props.
+    private static func makeActorGeometry(player: SIMD3<Float>, enemy: SIMD3<Float>,
+                                          enemyAlive: Bool, enemyStunned: Bool,
+                                          enemyHealth: Float) -> [Vertex] {
+        var out: [Vertex] = []
+        func ellipsoid(_ center: SIMD3<Float>, _ scale: SIMD3<Float>, _ color: SIMD4<Float>) {
+            let rings = 8, segments = 12
+            for r in 0..<rings {
+                let v0 = -Float.pi / 2 + Float(r) * .pi / Float(rings)
+                let v1 = -Float.pi / 2 + Float(r + 1) * .pi / Float(rings)
+                for i in 0..<segments {
+                    let a0 = Float(i) * 2 * .pi / Float(segments)
+                    let a1 = Float(i + 1) * 2 * .pi / Float(segments)
+                    func p(_ v: Float, _ a: Float) -> SIMD3<Float> {
+                        center + SIMD3(cos(v) * cos(a) * scale.x, sin(v) * scale.y, cos(v) * sin(a) * scale.z)
+                    }
+                    let p0=p(v0,a0), p1=p(v0,a1), p2=p(v1,a1), p3=p(v1,a0)
+                    out += [Vertex(position:p0,color:color), Vertex(position:p1,color:color), Vertex(position:p2,color:color),
+                            Vertex(position:p0,color:color), Vertex(position:p2,color:color), Vertex(position:p3,color:color)]
+                }
+            }
+        }
+        func humanoid(_ root: SIMD3<Float>, hostile: Bool, health: Float, stunned: Bool) {
+            let cloth = hostile ? SIMD4<Float>(0.34,0.075,0.055,1) : SIMD4<Float>(0.16,0.23,0.31,1)
+            let armor = hostile ? SIMD4<Float>(0.16,0.12,0.12,1) : SIMD4<Float>(0.42,0.48,0.53,1)
+            let skin = SIMD4<Float>(0.58,0.39,0.29,1)
+            ellipsoid(root + SIMD3(0,0.48,0), SIMD3(0.25,0.43,0.16), cloth)
+            ellipsoid(root + SIMD3(0,1.04,0), SIMD3(0.19,0.23,0.18), skin)
+            ellipsoid(root + SIMD3(0,0.12,0), SIMD3(0.28,0.13,0.19), armor)
+            ellipsoid(root + SIMD3(-0.31,0.5,0), SIMD3(0.11,0.34,0.12), cloth)
+            ellipsoid(root + SIMD3(0.31,0.5,0), SIMD3(0.11,0.34,0.12), cloth)
+            ellipsoid(root + SIMD3(-0.12,0.05,0), SIMD3(0.12,0.29,0.13), armor)
+            ellipsoid(root + SIMD3(0.12,0.05,0), SIMD3(0.12,0.29,0.13), armor)
+            let blade = hostile ? SIMD4<Float>(1,0.12,0.055,1) : SIMD4<Float>(0.12,0.78,1,1)
+            ellipsoid(root + SIMD3(0.43,0.43,-0.08), SIMD3(0.045,0.08,0.045), armor)
+            ellipsoid(root + SIMD3(0.46,0.95,-0.08), SIMD3(0.035,0.62,0.035), blade)
+            if hostile { ellipsoid(root + SIMD3(0,1.42,0), SIMD3(0.38 * max(0,health/100),0.035,0.035), SIMD4(0.9,0.12,0.08,1)) }
+            if stunned { ellipsoid(root + SIMD3(0,1.52,0), SIMD3(0.12,0.06,0.12), SIMD4(0.2,0.8,1,1)) }
+        }
+        humanoid(player, hostile: false, health: 100, stunned: false)
+        if enemyAlive { humanoid(enemy, hostile: true, health: enemyHealth, stunned: enemyStunned) }
+        return out
     }
 
     private static func makeRelayArchitecture() -> [Vertex] {
