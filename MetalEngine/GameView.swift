@@ -106,7 +106,7 @@ struct GameView: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .fileImporter(isPresented: $showingCharacterImporter,
-                      allowedContentTypes: [UTType(filenameExtension: "usdz")!, UTType(filenameExtension: "usd")!, UTType(filenameExtension: "obj")!],
+                      allowedContentTypes: [UTType(filenameExtension: "glb")!, UTType(filenameExtension: "gltf")!, UTType(filenameExtension: "usdz")!, UTType(filenameExtension: "usd")!, UTType(filenameExtension: "obj")!, UTType(filenameExtension: "dae")!, UTType(filenameExtension: "stl")!, UTType(filenameExtension: "ply")!],
                       allowsMultipleSelection: true) { result in
             importCharacterFiles(result)
         }
