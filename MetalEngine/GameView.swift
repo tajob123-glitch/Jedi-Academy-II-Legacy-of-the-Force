@@ -8,11 +8,19 @@ struct GameView: View {
     @State private var attackPulse = 0
     @State private var forcePulse = 0
     @State private var resetPulse = 0
+    @State private var missionStatus = "ENGAGE THE RELAY GUARD"
+    @State private var playerHealth: Float = 100
+    @State private var enemyHealth: Float = 100
 
     var body: some View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
-                             attackPulse: attackPulse, forcePulse: forcePulse, resetPulse: resetPulse)
+                             attackPulse: attackPulse, forcePulse: forcePulse, resetPulse: resetPulse,
+                             onStatusChange: { status, player, enemy in
+                                 missionStatus = status
+                                 playerHealth = player
+                                 enemyHealth = enemy
+                             })
                 .ignoresSafeArea()
 
             VStack {
@@ -40,6 +48,17 @@ struct GameView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 15)
+                HStack(spacing: 18) {
+                    statusMeter("JEDI", value: playerHealth, tint: .cyan)
+                    statusMeter("GUARD", value: enemyHealth, tint: .red)
+                    Spacer()
+                    Text(missionStatus)
+                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(missionStatus == "MISSION COMPLETE" ? .green : (missionStatus == "YOU WERE DEFEATED" ? .red : .white))
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
                 Spacer()
                 HStack(alignment: .bottom) {
                     MovementPad(value: $movement)
@@ -58,6 +77,13 @@ struct GameView: View {
         }
         .background(Color.black)
         .preferredColorScheme(.dark)
+    }
+
+    private func statusMeter(_ title: String, value: Float, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(.white.opacity(0.75))
+            ProgressView(value: Double(max(0, value)), total: 100).tint(tint).frame(width: 112)
+        }
     }
 
     private func controlButton(_ title: String, tint: Color, action: @escaping () -> Void) -> some View {
@@ -104,6 +130,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let attackPulse: Int
     let forcePulse: Int
     let resetPulse: Int
+    let onStatusChange: (String, Float, Float) -> Void
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -116,6 +143,7 @@ private struct MetalGameSurface: UIViewRepresentable {
         view.clearColor = MTLClearColor(red: 0.018, green: 0.028, blue: 0.045, alpha: 1)
         let renderer = MetalRenderer(view: view)
         context.coordinator.renderer = renderer
+        renderer?.onStatusUpdate = onStatusChange
         view.delegate = renderer
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.drag(_:)))
         pan.maximumNumberOfTouches = 1
@@ -125,6 +153,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: MTKView, context: Context) {
+        context.coordinator.renderer?.onStatusUpdate = onStatusChange
         context.coordinator.renderer?.setMovement(x: Float(movement.width / 38), y: Float(movement.height / 38))
         context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse, reset: resetPulse)
     }
