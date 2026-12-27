@@ -487,7 +487,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             options: [.skipsHiddenFiles]
         ) else { return }
 
-        let supported = files.filter { ["usdz", "usd", "obj"].contains($0.pathExtension.lowercased()) }
+        let supported = files.filter { ["glb", "gltf", "usdz", "usd", "obj", "dae", "stl", "ply"].contains($0.pathExtension.lowercased()) }
         let newest = supported.max {
             let first = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             let second = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
