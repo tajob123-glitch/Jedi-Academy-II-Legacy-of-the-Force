@@ -30,9 +30,9 @@ def top_level_blocks(text):
 entities = top_level_blocks(source)
 if not entities:
     raise SystemExit("No map entities found")
-worlds = [e for e in entities if re.search(r'"classname"\\s+"worldspawn"', e)]
-starts = [e for e in entities if re.search(r'"classname"\\s+"info_player_start"', e)]
-guards = [e for e in entities if re.search(r'"classname"\\s+"NPC_spawner"', e)]
+worlds = [e for e in entities if re.search(r'"classname"\s+"worldspawn"', e)]
+starts = [e for e in entities if re.search(r'"classname"\s+"info_player_start"', e)]
+guards = [e for e in entities if re.search(r'"classname"\s+"NPC_spawner"', e)]
 if len(worlds) != 1 or not starts or not guards:
     raise SystemExit("Expected one worldspawn, player start, and NPC spawner")
 
@@ -41,9 +41,9 @@ brushes = world_blocks[1:]
 if not brushes:
     raise SystemExit("Worldspawn has no brushes")
 plane_pattern = re.compile(
-    r'\\(\\s*-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s*\\)\\s*'
-    r'\\(\\s*-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s*\\)\\s*'
-    r'\\(\\s*-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?\\s*\\)'
+    r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
+    r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)\s*'
+    r'\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)'
 )
 for index, brush in enumerate(brushes, 1):
     planes = plane_pattern.findall(brush)
