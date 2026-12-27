@@ -1,7 +1,6 @@
 import SwiftUI
 import MetalKit
 import GameController
-import GameController
 
 struct GameView: View {
     @State private var movement = CGSize.zero
