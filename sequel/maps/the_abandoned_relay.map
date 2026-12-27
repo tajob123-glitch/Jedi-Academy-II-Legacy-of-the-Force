@@ -376,3 +376,77 @@
 "light" "350"
 "_color" "1.0 0.35 0.18"
 }
+{
+"classname" "trigger_once"
+"target" "relay_intro_print"
+{
+ ( 64 600 32 ) ( 64 600 192 ) ( 64 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 288 600 32 ) ( 288 936 32 ) ( 288 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 64 600 32 ) ( 288 600 32 ) ( 288 600 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 64 936 32 ) ( 64 936 192 ) ( 288 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 64 600 32 ) ( 64 936 32 ) ( 288 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 64 600 192 ) ( 288 600 192 ) ( 288 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+}
+}
+{
+"classname" "trigger_once"
+"target" "relay_control_print"
+{
+ ( 1360 600 32 ) ( 1360 600 192 ) ( 1360 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1536 600 32 ) ( 1536 936 32 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 32 ) ( 1536 600 32 ) ( 1536 600 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 936 32 ) ( 1360 936 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 32 ) ( 1360 936 32 ) ( 1536 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 192 ) ( 1536 600 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+}
+}
+{
+"classname" "trigger_once"
+"target" "relay_complete_print"
+{
+ ( 1856 600 32 ) ( 1856 600 192 ) ( 1856 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 2000 600 32 ) ( 2000 936 32 ) ( 2000 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1856 600 32 ) ( 2000 600 32 ) ( 2000 600 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1856 936 32 ) ( 1856 936 192 ) ( 2000 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1856 600 32 ) ( 1856 936 32 ) ( 2000 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1856 600 192 ) ( 2000 600 192 ) ( 2000 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+}
+}
+{
+"classname" "target_print"
+"targetname" "relay_intro_print"
+"message" "MISSION: Infiltrate the relay. Security forces are moving to intercept you."
+"origin" "160 768 128"
+}
+{
+"classname" "target_print"
+"targetname" "relay_control_print"
+"message" "OBJECTIVE UPDATED: Reach the relay console and shut down the transmission."
+"origin" "1440 768 128"
+}
+{
+"classname" "target_print"
+"targetname" "relay_shutdown_print"
+"message" "TRANSMISSION DISABLED. Reinforcements are converging. Reach the extraction point."
+"origin" "1664 768 128"
+}
+{
+"classname" "target_print"
+"targetname" "relay_complete_print"
+"message" "MISSION COMPLETE: The relay is silent. Navigation data recovered."
+"origin" "1920 768 128"
+}
+{
+"classname" "func_button"
+"target" "relay_shutdown_print"
+"speed" "80"
+"wait" "1"
+{
+ ( 1600 736 64 ) ( 1600 736 104 ) ( 1600 800 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+ ( 1680 736 64 ) ( 1680 800 64 ) ( 1680 800 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+ ( 1600 736 64 ) ( 1680 736 64 ) ( 1680 736 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+ ( 1600 800 64 ) ( 1600 800 104 ) ( 1680 800 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+ ( 1600 736 64 ) ( 1600 800 64 ) ( 1680 800 64 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+ ( 1600 736 104 ) ( 1680 736 104 ) ( 1680 800 104 ) textures/imperial/metaltechtrim 0 0 0 1 1 0 0 0
+}
+}
