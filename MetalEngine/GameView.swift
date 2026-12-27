@@ -426,7 +426,7 @@ private struct CadeCharacterOverlay: UIViewRepresentable {
                   let player = players[match] else { return }
             actionGeneration += 1
             for (name, other) in players where name != match {
-                other.stop()
+                other.stop(withBlendOutDuration: 0.08)
             }
             player.play()
         }
