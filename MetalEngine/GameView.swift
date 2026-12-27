@@ -7,11 +7,12 @@ struct GameView: View {
     @State private var jumpPulse = 0
     @State private var attackPulse = 0
     @State private var forcePulse = 0
+    @State private var resetPulse = 0
 
     var body: some View {
         ZStack {
             MetalGameSurface(movement: movement, jumpPulse: jumpPulse,
-                             attackPulse: attackPulse, forcePulse: forcePulse)
+                             attackPulse: attackPulse, forcePulse: forcePulse, resetPulse: resetPulse)
                 .ignoresSafeArea()
 
             VStack {
@@ -25,10 +26,17 @@ struct GameView: View {
                             .foregroundStyle(.white.opacity(0.65))
                     }
                     Spacer()
-                    Text("PROTOTYPE")
-                        .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .tracking(1.5)
-                        .foregroundStyle(.cyan)
+                    VStack(alignment: .trailing, spacing: 8) {
+                        Text("PROTOTYPE")
+                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                            .tracking(1.5)
+                            .foregroundStyle(.cyan)
+                        Button("RESTART MISSION") { resetPulse += 1 }
+                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 10).padding(.vertical, 7)
+                            .background(.black.opacity(0.55), in: Capsule())
+                            .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 15)
@@ -95,6 +103,7 @@ private struct MetalGameSurface: UIViewRepresentable {
     let jumpPulse: Int
     let attackPulse: Int
     let forcePulse: Int
+    let resetPulse: Int
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -117,7 +126,7 @@ private struct MetalGameSurface: UIViewRepresentable {
 
     func updateUIView(_ uiView: MTKView, context: Context) {
         context.coordinator.renderer?.setMovement(x: Float(movement.width / 38), y: Float(movement.height / 38))
-        context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse)
+        context.coordinator.renderer?.setActionPulses(jump: jumpPulse, attack: attackPulse, force: forcePulse, reset: resetPulse)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
