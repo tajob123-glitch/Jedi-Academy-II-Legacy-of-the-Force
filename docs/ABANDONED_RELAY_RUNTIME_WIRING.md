@@ -25,7 +25,7 @@ The wave-one death counter is wired using native Jedi Academy entity behaviour, 
 
 ## Important integration boundary
 
-The .map uses native Jedi Academy entity classes and the original game data definitions for its NPC archetypes. Q3Map2 compiles the map source in CI. The JSON manifest is currently a project-owned mission specification; it is not yet parsed by the game at runtime, and the map's text prompts are not a replacement for the original objective HUD/save integration. The next implementation step is to bind the six manifest objectives and checkpoint state to the existing objective/save framework, then test the BSP with legitimate Jedi Academy asset data in the engine.
+The .map uses native Jedi Academy entity classes and the original game data definitions for its NPC archetypes. Q3Map2 compiles the map source in CI. The JSON manifest is currently a project-owned mission specification; it is not yet parsed by the game at runtime, and the map's text prompts are not a replacement for the original objective HUD/save integration. The next implementation step is to bind the seven manifest objectives and checkpoint state to the existing objective/save framework, then test the BSP with legitimate Jedi Academy asset data in the engine.
 
 ## Asset requirement
 
@@ -34,7 +34,7 @@ The source repository does not contain the retail Jedi Academy .pk3 asset archiv
 
 ## Visual and combat direction added to the mission spec
 
-The current greybox now has additional baked-light entities around the entry, security hall, control sector and extraction side. Cool blue pools define the Imperial interior, while warm red/orange pools draw attention to the relay machinery and late-mission threat. These are map light entities; they still need BSP relighting and in-engine visual review with the retail shader assets.
+The current greybox has baked-light entities around the entry, security hall, control sector and extraction side. Cool blue pools define the Imperial interior, while warm red/orange pools draw attention to the relay machinery and late-mission threat. These are map light entities; they still need BSP relighting and in-engine visual review with the retail shader assets.
 
 The mission manifest now includes a staged radio/confrontation dialogue pass, six planned Force abilities (Push, Pull, Speed, Mind Trick, Lightning and Saber Throw), and a lightsaber combat specification covering fast/medium/strong stances, combo chains, directional attacks, block/parry timing, enemy reactions, lock-on and target switching. These are design data only at this point: the manifest is not yet consumed by the runtime, so none of these new combat or dialogue features should be described as implemented in gameplay.
 
