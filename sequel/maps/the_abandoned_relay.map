@@ -438,6 +438,19 @@
  ( 1360 600 32 ) ( 1360 936 32 ) ( 1536 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
  ( 1360 600 192 ) ( 1536 600 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
 }
+{
+"classname" "trigger_once"
+"targetname" "relay_reach_control_trigger"
+"spawnflags" "128"
+"target" "relay_reach_control"
+{
+ ( 1360 600 32 ) ( 1360 600 192 ) ( 1360 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1536 600 32 ) ( 1536 936 32 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 32 ) ( 1536 600 32 ) ( 1536 600 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 936 32 ) ( 1360 936 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 32 ) ( 1360 936 32 ) ( 1536 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
+ ( 1360 600 192 ) ( 1536 600 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
+}
 }
 {
 "classname" "trigger_once"
@@ -601,6 +614,25 @@
 "origin" "1440 768 48"
 }
 {
+"classname" "target_activate"
+"targetname" "relay_control_room_enable"
+"target" "relay_reach_control_trigger"
+"origin" "1456 768 240"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_reach_control"
+"target" "relay_control_room_print"
+"origin" "1440 768 176"
+}
+{
+"classname" "target_print"
+"targetname" "relay_control_room_print"
+"message" "OBJECTIVE UPDATED: Reach the relay control terminal."
+"origin" "1440 768 128"
+}
+
+{
 "classname" "target_position"
 "targetname" "relay_exit"
 "origin" "1920 768 48"
@@ -655,6 +687,12 @@
 "targetname" "relay_wave2_cleared"
 "target" "relay_wave2_dialogue_delay"
 "origin" "1456 768 192"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_wave2_cleared"
+"target" "relay_control_room_enable"
+"origin" "1456 768 208"
 }
 {
 "classname" "target_delay"
