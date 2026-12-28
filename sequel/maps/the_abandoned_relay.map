@@ -547,9 +547,16 @@
 {
 "classname" "target_delay"
 "targetname" "relay_shutdown_print"
-"target" "relay_commander_line"
-"wait" "4"
+"target" "relay_commander_release"
+"wait" "3"
 "origin" "1664 768 240"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_commander_release"
+"target" "relay_commander_line"
+"wait" "1"
+"origin" "1760 768 240"
 }
 {
 "classname" "target_print"
