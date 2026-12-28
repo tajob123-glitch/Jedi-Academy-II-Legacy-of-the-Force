@@ -1,4 +1,4 @@
-textures/common/white
+common/white
 {
     qer_trans 0.5
     surfaceparm nomarks
