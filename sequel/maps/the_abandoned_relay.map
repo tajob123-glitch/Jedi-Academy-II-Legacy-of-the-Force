@@ -611,9 +611,9 @@
 }
 {
 "classname" "target_relay"
-"targetname" "relay_shutdown_print"
+"targetname" "relay_wave2_cleared"
 "target" "relay_commander"
-"origin" "1664 768 160"
+"origin" "1456 768 192"
 }
 {
 "classname" "target_counter"
