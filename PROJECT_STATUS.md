@@ -46,3 +46,11 @@ The first playable milestone is a real iPhone or Mac build that launches a compa
 3. Do not bundle proprietary game data, Star Wars assets, or third-party content without appropriate rights. User-supplied game data must be legally obtained.
 4. Distinguish source validation, reference builds, iOS compilation, and real-device testing. None substitutes for another.
 5. Do not claim a feature works until it has been built and tested.
+
+
+### Abandoned Relay encounter follow-through
+
+- Added a native death counter for both Reborn reinforcements.
+- The reinforcement-clear event now displays a checkpoint message and Cade's timed follow-up line.
+- The terminal remains the commander-release interaction; defeating the reinforcement wave alone does not bypass the console.
+- Latest Q3Map2 and source-validation runs for the reinforcement update are pending. Earlier map compile and source validation revisions passed, but the latest revision is not yet verified in-game.
