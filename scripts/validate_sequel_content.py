@@ -136,9 +136,14 @@ def validate(path: Path) -> list[str]:
             errors.append(f"{map_path}: relay_wave2_counter must count both Reborn reinforcements and fire relay_wave2_cleared")
         # Release the commander only after both reinforcement NPCs are defeated.
         commander_release = [e for e in named.get("relay_wave2_cleared", [])
-                             if e.get("classname") == "target_relay"]
-        if not any(e.get("target") == "relay_commander" for e in commander_release):
-            errors.append(f"{map_path}: clearing wave two must release the Reborn commander")
+                             if e.get("classname") == "target_delay"]
+        if not any(e.get("target") == "relay_commander_release" and float(e.get("wait", "0")) >= 3
+                   for e in commander_release):
+            errors.append(f"{map_path}: wave two must delay the commander entrance by at least three seconds")
+        commander_release_relay = [e for e in named.get("relay_commander_release", [])
+                                   if e.get("classname") == "target_relay"]
+        if not any(e.get("target") == "relay_commander" for e in commander_release_relay):
+            errors.append(f"{map_path}: delayed commander release must target the Reborn commander spawner")
         if any(e.get("target") == "relay_commander" for e in named.get("relay_shutdown_print", [])
                if e.get("classname") == "target_relay"):
             errors.append(f"{map_path}: terminal shutdown must not spawn the commander before wave two is cleared")
