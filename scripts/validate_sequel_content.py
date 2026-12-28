@@ -57,6 +57,29 @@ def validate(path: Path) -> list[str]:
     if not wave2_objective or wave2_objective.get("target_group") != "relay_security_wave_2":
         errors.append(f"{path}: clear_reinforcements must track the Reborn encounter")
     encounter_ids = [item.get("id") for item in encounters]
+    # Objective event hooks are authored data, not engine runtime yet; keep
+    # their references and encounter progression internally consistent.
+    event_objectives = {
+        event.get("trigger"): event.get("objective")
+        for event in data.get("mission_events", [])
+        if event.get("type") == "objective_update"
+    }
+    for trigger, objective_id in (
+        ("relay_wave1_cleared", "clear_checkpoint"),
+        ("relay_wave2_cleared", "reach_control"),
+        ("relay_control_terminal_activated", "stop_transmission"),
+        ("relay_commander_cleared", "escape"),
+    ):
+        if event_objectives.get(trigger) != objective_id:
+            errors.append(
+                f"{path}: mission event {trigger} must update objective {objective_id}"
+            )
+    for event in data.get("mission_events", []):
+        objective_id = event.get("objective")
+        if event.get("type") == "objective_update" and objective_id not in objective_ids:
+            errors.append(
+                f"{path}: event {event.get('trigger')} references unknown objective {objective_id}"
+            )
     if len(encounter_ids) != len(set(encounter_ids)):
         errors.append(f"{path}: encounter ids must be unique")
     objective_groups = {item.get("target_group") for item in objectives if item.get("target_group")}
