@@ -355,6 +355,11 @@
       "trigger": "relay_control_terminal_activated",
       "type": "objective_update",
       "objective": "stop_transmission"
+    },
+    {
+      "trigger": "relay_control_room_entered",
+      "type": "objective_update",
+      "objective": "reach_control"
     }
   ],
   "exit": {
