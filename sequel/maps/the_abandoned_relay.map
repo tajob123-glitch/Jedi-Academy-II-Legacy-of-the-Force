@@ -440,6 +440,8 @@
 }
 {
 "classname" "trigger_once"
+"targetname" "relay_exit_trigger"
+"spawnflags" "128"
 "target" "relay_complete_print"
 {
  ( 1856 600 32 ) ( 1856 600 192 ) ( 1856 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
@@ -564,5 +566,11 @@
 "classname" "target_print"
 "targetname" "relay_escape_update"
 "message" "OBJECTIVE UPDATED: Escape the relay with the recovered navigation data."
+}
+{
+"classname" "target_activate"
+"targetname" "relay_escape_update"
+"target" "relay_exit_trigger"
+"origin" "1920 768 192"
 "origin" "1920 768 160"
 }
