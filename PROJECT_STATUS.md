@@ -6,7 +6,7 @@ Active development is on the `openjk-mobile` branch of the user's fork. The `mas
 
 **Current stage: mobile engine baseline and original-content scaffolding.**
 
-The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", has an original-format Jedi Academy map, a structured mission manifest, three target-triggered encounter spawners, objective triggers, message targets, navigation markers, a relay shutdown button and target relays that sequence enemy groups. The extraction trigger now starts inactive and is enabled through the native target_activate chain only after the Reborn commander death counter fires. The mission manifest is still project data and is not yet loaded as a complete campaign sequence by the engine; the gated-extraction BSP compile has passed in CI and the map has not yet been tested in-game. The pinned OpenJK iOS configuration has now compiled successfully in CI and produced an unsigned package. The native Apple Silicon macOS build workflow has been added and its first run is queued; no Mac package is available yet.
+The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", has an original-format Jedi Academy map, a structured mission manifest, three target-triggered encounter spawners, objective triggers, message targets, navigation markers, a relay shutdown button and target relays that sequence enemy groups. The extraction trigger now starts inactive and is enabled through the native target_activate chain only after the Reborn commander death counter fires. The mission manifest is still project data and is not yet loaded as a complete campaign sequence by the engine. The map now includes native timed center-print dialogue chains for seven mission beats; the newest dialogue-expanded BSP compile is running, and the map has not yet been tested in-game. The pinned OpenJK iOS configuration has now compiled successfully in CI and produced an unsigned package. The native Apple Silicon macOS build workflow has been added and its first run is queued; no Mac package is available yet.
 
 ## Verified work
 
@@ -21,7 +21,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.
 - [x] Added three target-triggered NPC encounter spawners, objective triggers, target messages, map markers, three staged encounter relays and an interactive relay shutdown button.
 - [x] Q3Map2 successfully compiled the mission BSP in CI, including the commander-gated extraction version.
-- [x] Added structural checks for mission objectives, encounter spawners, map interactions and the commander-gated extraction chain; the latest source/manifest validation passed.
+- [x] Added structural checks for mission objectives, encounter spawners, map interactions, commander-gated extraction and declared native dialogue chains.
 - [x] A Linux OpenJK reference build has passed previously, but it compiles a separate OpenJK checkout, not this exact project tree.
 
 ## Not yet achieved
