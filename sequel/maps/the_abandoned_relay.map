@@ -492,6 +492,97 @@
 }
 }
 {
+"classname" "target_delay"
+"targetname" "relay_intro_print"
+"target" "relay_first_contact_line"
+"wait" "1"
+"origin" "160 768 176"
+}
+{
+"classname" "target_print"
+"targetname" "relay_first_contact_line"
+"message" "CADE: So much for an abandoned station. Come on, then."
+"origin" "160 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_wave1_cleared"
+"target" "relay_checkpoint_line"
+"wait" "1"
+"origin" "960 768 208"
+}
+{
+"classname" "target_print"
+"targetname" "relay_checkpoint_line"
+"message" "CADE: Checkpoint's clear. I'm moving deeper. Keep the channel open."
+"origin" "960 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_wave1_cleared"
+"target" "relay_reborn_line"
+"wait" "3"
+"origin" "960 768 224"
+}
+{
+"classname" "target_print"
+"targetname" "relay_reborn_line"
+"message" "CADE: A lightsaber? This is more than a security detail."
+"origin" "1456 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_shutdown_print"
+"target" "relay_terminal_line"
+"wait" "2"
+"origin" "1664 768 208"
+}
+{
+"classname" "target_print"
+"targetname" "relay_terminal_line"
+"message" "CADE: Transmission is down. But this signal was only a relay."
+"origin" "1664 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_shutdown_print"
+"target" "relay_commander_line"
+"wait" "4"
+"origin" "1664 768 224"
+}
+{
+"classname" "target_print"
+"targetname" "relay_commander_line"
+"message" "REBORN COMMANDER: You have mistaken this outpost for the source. You are already too late."
+"origin" "1840 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_commander_cleared"
+"target" "relay_shard_line"
+"wait" "2"
+"origin" "1840 768 208"
+}
+{
+"classname" "target_print"
+"targetname" "relay_shard_line"
+"message" "CADE: The data shard is still transmitting. I need to get it out of here."
+"origin" "1840 768 144"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_complete_print"
+"target" "relay_ally_line"
+"wait" "2"
+"origin" "1920 768 208"
+}
+{
+"classname" "target_print"
+"targetname" "relay_ally_line"
+"message" "UNKNOWN ALLY: Cade, we have your signal. Bring that data home. We'll find out who sent it."
+"origin" "1920 768 144"
+}
+{
 "classname" "target_position"
 "targetname" "relay_entry"
 "origin" "160 768 48"
