@@ -82,3 +82,8 @@ These are timed center-screen text lines, not recorded voice acting, facial anim
 The second encounter now has a native death counter as well. The Reborn spawner sends each defeated NPC to `relay_wave2_counter`; when both are defeated, the map fires `relay_wave2_cleared`, displays a checkpoint message and runs Cade's follow-up line through a native delay/print chain. This makes the reinforcement encounter's completion observable in the level rather than relying only on the manifest's encounter count.
 
 The validator checks that the spawner points to the correct counter, the counter expects both NPCs, and the completion target exists. The terminal remains the separate action that releases the commander encounter.
+
+
+## Sequential reinforcement and commander encounter
+
+The terminal shutdown no longer releases the Reborn commander immediately. It starts the reinforcement phase; the second wave's native death counter then fires `relay_wave2_cleared`, whose relay releases the commander. This prevents the commander and the two Reborn reinforcements from entering the same encounter simultaneously. The content validator now checks both the wave-two-to-commander link and the absence of the old early-spawn link. This is source-level wiring validation; actual combat pacing still requires an in-game test.
