@@ -140,6 +140,8 @@ def validate(path: Path) -> list[str]:
                 errors.append(f"{map_path}: dialogue delay {delay_name} does not target {print_name}")
             if not prints:
                 errors.append(f"{map_path}: dialogue {line.get('id')} has no native target_print {print_name}")
+            elif not any(e.get("message", "").strip() for e in prints):
+                errors.append(f"{map_path}: dialogue target_print {print_name} has an empty message")
 
         # A gated exit must begin inactive and only be enabled by the
         # commander-defeat target chain. This uses native target_activate.
