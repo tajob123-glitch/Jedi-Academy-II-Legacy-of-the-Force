@@ -28,3 +28,18 @@ The .map uses native Jedi Academy entity classes and the original game data defi
 ## Asset requirement
 
 The source repository does not contain the retail Jedi Academy .pk3 asset archives. The map references original-game texture shaders and NPC archetypes, so the matching legally obtained game data must be available to the runtime for the intended visual result. A successful BSP compile proves map geometry/entity compilation only; it does not prove in-game visual or mission testing.
+
+
+## Visual and combat direction added to the mission spec
+
+The current greybox now has additional baked-light entities around the entry, security hall, control sector and extraction side. Cool blue pools define the Imperial interior, while warm red/orange pools draw attention to the relay machinery and late-mission threat. These are map light entities; they still need BSP relighting and in-engine visual review with the retail shader assets.
+
+The mission manifest now includes a staged radio/confrontation dialogue pass, six planned Force abilities (Push, Pull, Speed, Mind Trick, Lightning and Saber Throw), and a lightsaber combat specification covering fast/medium/strong stances, combo chains, directional attacks, block/parry timing, enemy reactions, lock-on and target switching. These are design data only at this point: the manifest is not yet consumed by the runtime, so none of these new combat or dialogue features should be described as implemented in gameplay.
+
+## Implementation order
+
+1. Verify the Mac app build and launch the original single-player engine.
+2. Confirm map lighting and all entity target chains with legitimate Jedi Academy game data.
+3. Connect mission dialogue and objective state to native game/cgame UI and save behaviour.
+4. Reuse the original saber combat and Force-power systems first; tune timing, enemy reactions and input only after a baseline in-game test.
+5. Add the missing Force powers by extending the original game's existing power framework rather than creating a parallel combat system.
