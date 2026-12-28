@@ -97,3 +97,15 @@ The terminal shutdown now targets a three-second `target_delay` named `relay_shu
 ## Current encounter order — authoritative map wiring
 
 The current map and validator use this order: the first counter starts the Reborn wave; the second counter reports that the reinforcement room is clear and plays Cade's follow-up line, but does not release the commander. The player then activates the control terminal. Its shared targetname fires the shutdown print, a two-second terminal dialogue delay, and a separate three-second delay. That three-second delay targets `relay_commander_release`, which activates the commander spawner and starts a one-second delay for the commander's introduction. The commander death counter then unlocks the inactive extraction trigger. This is the intended current source wiring; earlier notes in this document describing the second wave itself releasing the commander have been removed.
+
+
+## Save-game compatibility audit — sequel objective state
+
+A follow-up inspection of the pinned source confirms that simply appending a new mission chunk to the existing save stream is not a safe compatibility shortcut:
+
+- `SavedGame::read_chunk` reads the next chunk in sequence and fails if its ID does not match the requested ID. It does not search ahead or silently skip unknown chunks.
+- `SavedGameHelper::read_chunk` throws on a missing/mismatched chunk. The `GCLI` client chunk has a dedicated retail-layout fallback in `g_savegame.cpp`; this is a specific compatibility path, not general unknown-chunk handling.
+- The save file has a version chunk (`_VER`) checked at open. A new sequel save format therefore needs an explicit version/compatibility design rather than an unannounced extra chunk.
+- The original datapad mission owner-draw calls `Draw_DataPad(DP_OBJECTIVES)`, while cgame's objective-update notification reads the existing `missionInfo_Updated` and `cg_updatedDataPadObjective` signals. These paths are coupled to the legacy objective data and UI.
+
+Implementation decision: do not append a custom chunk to the legacy save stream, change `MAX_MISSION_OBJ`, alter the saved client/session layout, or repurpose an original campaign objective slot. The next sequel-state implementation should first define a separately versioned sequel save container (or a formally versioned extension at the save-system level), then add its own runtime/UI bridge. The current mission JSON and map prompts remain authoring data and native level messaging, not persistent objective tracking.
