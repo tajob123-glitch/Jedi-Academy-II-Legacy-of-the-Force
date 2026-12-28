@@ -378,6 +378,42 @@
 "_color" "1.0 0.35 0.18"
 }
 {
+"classname" "light"
+"origin" "640 768 390"
+"light" "300"
+"_color" "0.28 0.62 1.0"
+}
+{
+"classname" "light"
+"origin" "1280 768 390"
+"light" "320"
+"_color" "0.22 0.52 1.0"
+}
+{
+"classname" "light"
+"origin" "1600 500 260"
+"light" "220"
+"_color" "1.0 0.28 0.12"
+}
+{
+"classname" "light"
+"origin" "1760 1030 300"
+"light" "260"
+"_color" "1.0 0.42 0.16"
+}
+{
+"classname" "light"
+"origin" "1920 768 360"
+"light" "380"
+"_color" "1.0 0.22 0.12"
+}
+{
+"classname" "light"
+"origin" "320 500 300"
+"light" "180"
+"_color" "0.35 0.55 0.85"
+}
+{
 "classname" "trigger_once"
 "target" "relay_intro_print"
 {
