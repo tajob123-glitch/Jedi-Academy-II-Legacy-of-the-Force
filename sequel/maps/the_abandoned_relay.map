@@ -546,10 +546,10 @@
 }
 {
 "classname" "target_delay"
-"targetname" "relay_shutdown_print"
+"targetname" "relay_wave2_cleared"
 "target" "relay_commander_line"
 "wait" "4"
-"origin" "1664 768 224"
+"origin" "1456 768 240"
 }
 {
 "classname" "target_print"
