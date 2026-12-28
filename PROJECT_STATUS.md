@@ -20,6 +20,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Added the first original mission manifest and host-side validation.
 - [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.
 - [x] Added three target-triggered NPC encounter spawners, objective triggers, target messages, map markers, three staged encounter relays and an interactive relay shutdown button.
+- [x] Sequenced the relay mission's second Reborn wave before the dual-saber commander; the second wave's death counter now releases the commander, and validation guards against premature spawning.
 - [x] Q3Map2 successfully compiled the mission BSP in CI, including the commander-gated extraction version.
 - [x] Added structural checks for mission objectives, encounter spawners, map interactions, commander-gated extraction and declared native dialogue chains.
 - [x] A Linux OpenJK reference build has passed previously, but it compiles a separate OpenJK checkout, not this exact project tree.
