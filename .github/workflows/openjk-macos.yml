@@ -1,0 +1,84 @@
+name: OpenJK macOS build
+
+on:
+  push:
+    branches: [openjk-mobile]
+    paths:
+      - ".github/workflows/openjk-macos.yml"
+      - ".gitmodules"
+      - "engine/openjk"
+      - "sequel/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-arm64:
+    name: Build OpenJK single-player for Apple Silicon macOS
+    runs-on: macos-15
+    steps:
+      - name: Check out project and pinned engine
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Verify pinned engine revision
+        run: |
+          test -f engine/openjk/CMakeLists.txt
+          test "$(git -C engine/openjk rev-parse HEAD)" = "16ccbb46f10faa5c5e4b4aac273d199d81853d19"
+
+      - name: Install SDL2
+        run: brew install sdl2
+
+      - name: Configure native Apple Silicon build
+        run: |
+          cmake -S engine/openjk -B engine/openjk/build-macos -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+            -DMakeApplicationBundles=ON \
+            -DBuildMPEngine=OFF \
+            -DBuildMPRdVanilla=OFF \
+            -DBuildMPDed=OFF \
+            -DBuildMPGame=OFF \
+            -DBuildMPCGame=OFF \
+            -DBuildMPUI=OFF \
+            -DBuildMPRend2=OFF \
+            -DBuildSPEngine=ON \
+            -DBuildSPGame=ON \
+            -DBuildSPRdVanilla=ON \
+            -DBuildJK2SPEngine=OFF \
+            -DBuildJK2SPGame=OFF \
+            -DBuildJK2SPRdVanilla=OFF \
+            -DBuildTests=OFF \
+            -DUseInternalPNG=ON \
+            -DUseInternalJPEG=ON \
+            -DUseInternalSDL2=OFF
+
+      - name: Compile original single-player engine
+        run: cmake --build engine/openjk/build-macos --parallel 3
+
+      - name: Package macOS app bundle
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          find engine/openjk/build-macos -type d -name "*.app" -prune -print
+          app="$(find engine/openjk/build-macos -type d -name "OpenJK SP.app" -print -quit)"
+          if [ -z "$app" ]; then
+            app="$(find engine/openjk/build-macos -type d -name "*.app" -print -quit)"
+          fi
+          test -n "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" dist/OpenJK-macOS-AppleSilicon.zip
+          file "$(find "$app" -type f -perm -111 | head -n 1)"
+          shasum -a 256 dist/OpenJK-macOS-AppleSilicon.zip > dist/SHA256SUMS
+
+      - name: Upload macOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenJK-macOS-AppleSilicon
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
