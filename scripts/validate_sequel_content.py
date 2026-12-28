@@ -46,6 +46,16 @@ def validate(path: Path) -> list[str]:
     objective_ids = [item.get("id") for item in objectives]
     if len(objective_ids) != len(set(objective_ids)):
         errors.append(f"{path}: objective ids must be unique")
+    # Keep the authored objective order aligned with the native encounter order.
+    required_sequence = ["clear_checkpoint", "clear_reinforcements",
+                         "reach_control", "stop_transmission", "defeat_commander", "escape"]
+    positions = [objective_ids.index(item) for item in required_sequence if item in objective_ids]
+    if len(positions) != len(required_sequence) or positions != sorted(positions):
+        errors.append(f"{path}: objectives must progress through checkpoint, reinforcements, control, shutdown, commander and escape")
+    wave2_objective = next((item for item in objectives
+                            if item.get("id") == "clear_reinforcements"), None)
+    if not wave2_objective or wave2_objective.get("target_group") != "relay_security_wave_2":
+        errors.append(f"{path}: clear_reinforcements must track the Reborn encounter")
     encounter_ids = [item.get("id") for item in encounters]
     if len(encounter_ids) != len(set(encounter_ids)):
         errors.append(f"{path}: encounter ids must be unique")
