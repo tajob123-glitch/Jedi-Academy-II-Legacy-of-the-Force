@@ -318,9 +318,10 @@
       "text": "Transmission is dead. Now where's the signal coming from?"
     },
     {
-      "trigger": "relay_commander_defeated",
+      "trigger": "relay_commander_cleared",
       "type": "objective_update",
-      "objective": "escape"
+      "objective": "escape",
+      "runtime_target": "relay_commander_counter"
     },
     {
       "trigger": "mission_complete",
