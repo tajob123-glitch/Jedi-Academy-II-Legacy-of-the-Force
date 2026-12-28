@@ -115,7 +115,8 @@ def validate(path: Path) -> list[str]:
                     if int(counter.get("count", "0")) != int(spawner.get("count", "0")):
                         errors.append(f"{map_path}: target_counter {death_target} count does not match NPC_spawner {marker} count")
                     completion_target = counter.get("target")
-                    if not completion_target or completion_target not in relay_targets:
+                    next_relays = [e for e in named.get(completion_target, []) if e.get("classname") == "target_relay"]
+                    if not completion_target or not next_relays:
                         errors.append(f"{map_path}: target_counter {death_target} does not activate a target_relay chain")
     return errors
 
