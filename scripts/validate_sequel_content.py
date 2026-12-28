@@ -125,6 +125,23 @@ def validate(path: Path) -> list[str]:
         if not any(e.get("classname") == "target_position" for e in exit_markers):
             errors.append(f"{map_path}: mission exit marker {exit_config.get('marker')} is missing")
 
+        # A gated exit must begin inactive and only be enabled by the
+        # commander-defeat target chain. This uses native target_activate.
+        runtime_gate = exit_config.get("runtime_gate")
+        if exit_config.get("requires_objectives_complete") and runtime_gate:
+            trigger_name = runtime_gate.get("trigger_targetname")
+            activation_name = runtime_gate.get("activation_targetname")
+            exit_triggers = [e for e in named.get(trigger_name, [])
+                             if e.get("classname") == "trigger_once"]
+            if not any(int(e.get("spawnflags", "0"), 0) & 128 for e in exit_triggers):
+                errors.append(f"{map_path}: gated exit trigger {trigger_name} must start inactive (spawnflag 128)")
+            activators = [e for e in named.get(activation_name, [])
+                          if e.get("classname") == "target_activate"]
+            if not any(e.get("target") == trigger_name for e in activators):
+                errors.append(f"{map_path}: target_activate {activation_name} must enable exit trigger {trigger_name}")
+        elif exit_config.get("requires_objectives_complete"):
+            errors.append(f"{path}: gated exit is missing runtime_gate wiring")
+
         # Native NPC_spawner death targets must feed a target_counter whose
         # completion target activates the next encounter relay.
         for encounter in encounters:
