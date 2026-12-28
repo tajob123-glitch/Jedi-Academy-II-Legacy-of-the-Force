@@ -107,6 +107,24 @@ def validate(path: Path) -> list[str]:
             if marker not in relay_targets and marker not in trigger_targets:
                 errors.append(f"{map_path}: encounter {encounter.get('id')} is not connected to a trigger/relay chain")
 
+        # Mission event hooks must resolve to native map entities. Keep the
+        # commander defeat -> counter -> escape update path tied to the NPC death.
+        for event in data.get("mission_events", []):
+            runtime_target = event.get("runtime_target")
+            if runtime_target:
+                counters = [e for e in named.get(runtime_target, [])
+                            if e.get("classname") == "target_counter"]
+                if not counters:
+                    errors.append(f"{map_path}: event {event.get('trigger')} references missing target_counter {runtime_target}")
+                elif event.get("trigger") == "relay_commander_cleared":
+                    commander = [e for e in named.get("relay_commander", [])
+                                 if e.get("classname") == "NPC_spawner"]
+                    if not any(e.get("NPC_target") == runtime_target for e in commander):
+                        errors.append(f"{map_path}: commander spawner is not wired to {runtime_target}")
+        exit_markers = named.get(exit_config.get("marker"), [])
+        if not any(e.get("classname") == "target_position" for e in exit_markers):
+            errors.append(f"{map_path}: mission exit marker {exit_config.get('marker')} is missing")
+
         # Native NPC_spawner death targets must feed a target_counter whose
         # completion target activates the next encounter relay.
         for encounter in encounters:
