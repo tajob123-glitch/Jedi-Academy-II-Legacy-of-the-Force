@@ -424,7 +424,7 @@
     {"id": "reborn_ambush", "delay_targetname": "relay_wave1_cleared", "print_targetname": "relay_reborn_line"},
     {"id": "reinforcements_defeated", "delay_targetname": "relay_wave2_dialogue_delay", "print_targetname": "relay_wave2_dialogue"},
     {"id": "terminal_shutdown", "delay_targetname": "relay_shutdown_print", "print_targetname": "relay_terminal_line"},
-    {"id": "commander_intro", "delay_targetname": "relay_wave2_cleared", "print_targetname": "relay_commander_line"},
+    {"id": "commander_intro", "delay_targetname": "relay_shutdown_print", "print_targetname": "relay_commander_line"},
     {"id": "commander_defeated", "delay_targetname": "relay_commander_cleared", "print_targetname": "relay_shard_line"},
     {"id": "mission_end", "delay_targetname": "relay_complete_print", "print_targetname": "relay_ally_line"}
   ],
