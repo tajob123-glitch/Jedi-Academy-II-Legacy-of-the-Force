@@ -5,6 +5,7 @@ on:
     branches: [openjk-mobile]
     paths:
       - ".gitmodules"
+      - ".github/workflows/openjk-macos.yml"
       - "engine/openjk"
       - "sequel/**"
       - "scripts/**"
