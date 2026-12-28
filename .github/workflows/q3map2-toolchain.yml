@@ -45,7 +45,31 @@ jobs:
           q3map2-build/q3map2 -v -game ja -fs_basepath "$GITHUB_WORKSPACE" -fs_game base -bsp -meta sequel/maps/the_abandoned_relay.map
           test -s sequel/maps/the_abandoned_relay.bsp
           cp sequel/maps/the_abandoned_relay.bsp build/relay/the_abandoned_relay.bsp
-      - name: Upload compiler and compiled greybox
+      - name: Package installable Jedi Academy test mod
+        run: |
+          set -euo pipefail
+          mkdir -p build/mod/base/maps
+          cp build/relay/the_abandoned_relay.bsp build/mod/base/maps/
+          cat > build/mod/README.txt <<'EOF'
+          LEGACY OF THE FORCE - DEVELOPMENT MAP
+          
+          This package contains the current Abandoned Relay greybox map.
+          It is an add-on for a legally installed Jedi Academy game.
+          
+          INSTALL:
+          1. Copy LegacyOfTheForce-Dev.pk3 into Jedi Academy/GameData/base/
+          2. Launch Jedi Academy with the base game data installed.
+          3. Open the console and run: devmap the_abandoned_relay
+          
+          This is a development greybox. Original game assets are required.
+          Mission objectives and new gameplay systems are not fully runtime integrated yet.
+          EOF
+          cd build/mod
+          zip -qr ../LegacyOfTheForce-Dev.pk3 base
+          cd ../..
+          cp build/mod/README.txt build/README-LegacyOfTheForce.txt
+          test -s build/LegacyOfTheForce-Dev.pk3
+      - name: Upload compiler and installable mod package
         uses: actions/upload-artifact@v4
         with:
           name: q3map2-abandoned-relay-greybox
@@ -53,4 +77,6 @@ jobs:
             q3map2-build/q3map2
             q3map2-help.txt
             build/relay/the_abandoned_relay.bsp
+            build/LegacyOfTheForce-Dev.pk3
+            build/README-LegacyOfTheForce.txt
           retention-days: 14
