@@ -134,6 +134,14 @@ def validate(path: Path) -> list[str]:
         if not any(int(e.get("count", "0")) == 2 and e.get("target") == "relay_wave2_cleared"
                    for e in wave2_counters):
             errors.append(f"{map_path}: relay_wave2_counter must count both Reborn reinforcements and fire relay_wave2_cleared")
+        # Release the commander only after both reinforcement NPCs are defeated.
+        commander_release = [e for e in named.get("relay_wave2_cleared", [])
+                             if e.get("classname") == "target_relay"]
+        if not any(e.get("target") == "relay_commander" for e in commander_release):
+            errors.append(f"{map_path}: clearing wave two must release the Reborn commander")
+        if any(e.get("target") == "relay_commander" for e in named.get("relay_shutdown_print", [])
+               if e.get("classname") == "target_relay"):
+            errors.append(f"{map_path}: terminal shutdown must not spawn the commander before wave two is cleared")
         # Dialogue entries declared as runtime chains must resolve to
         # native target_delay and target_print entities in the linked map.
         for line in data.get("runtime_dialogue", []):
