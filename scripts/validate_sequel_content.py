@@ -125,6 +125,15 @@ def validate(path: Path) -> list[str]:
         if not any(e.get("classname") == "target_position" for e in exit_markers):
             errors.append(f"{map_path}: mission exit marker {exit_config.get('marker')} is missing")
 
+        wave2_spawners = [e for e in named.get("relay_security_wave_2", [])
+                           if e.get("classname") == "NPC_spawner"]
+        wave2_counters = [e for e in named.get("relay_wave2_counter", [])
+                          if e.get("classname") == "target_counter"]
+        if not any(e.get("NPC_target") == "relay_wave2_counter" for e in wave2_spawners):
+            errors.append(f"{map_path}: Reborn reinforcement spawner is not wired to relay_wave2_counter")
+        if not any(int(e.get("count", "0")) == 2 and e.get("target") == "relay_wave2_cleared"
+                   for e in wave2_counters):
+            errors.append(f"{map_path}: relay_wave2_counter must count both Reborn reinforcements and fire relay_wave2_cleared")
         # Dialogue entries declared as runtime chains must resolve to
         # native target_delay and target_print entities in the linked map.
         for line in data.get("runtime_dialogue", []):
