@@ -695,6 +695,5 @@
 "classname" "target_activate"
 "targetname" "relay_escape_update"
 "target" "relay_exit_trigger"
-"origin" "1920 768 192"
-"origin" "1920 768 160"
+"origin" "1920 768 176"
 }
