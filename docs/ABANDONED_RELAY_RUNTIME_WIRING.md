@@ -99,3 +99,8 @@ The commander introduction is now triggered by `relay_wave2_cleared`, alongside 
 ## Corrected commander release gate
 
 The reinforcement-clear event now ends the second wave without spawning the commander. The commander release is delayed from `relay_shutdown_print`, which is fired by the control terminal. The source validator explicitly rejects any `relay_wave2_cleared` delay that targets `relay_commander_release` and requires the terminal shutdown chain to release the commander after its delay. This preserves the intended story order: clear the room, operate the terminal, then face the commander.
+
+
+## Terminal-to-commander delay chain
+
+The terminal shutdown now targets a three-second `target_delay` named `relay_shutdown_print`, which then fires `relay_commander_release`. That targetname activates the native commander `target_relay` and a second one-second dialogue delay leading to `relay_commander_line`. The manifest's `commander_intro` entry points to the latter delay targetname. This keeps the boss spawn and its introduction behind the terminal interaction while preserving the deliberate pause.
