@@ -349,7 +349,7 @@
     {
       "trigger": "relay_wave2_cleared",
       "type": "objective_update",
-      "objective": "reach_control"
+      "objective": "clear_reinforcements"
     },
     {
       "trigger": "relay_control_terminal_activated",
