@@ -89,3 +89,8 @@ The validator checks that the spawner points to the correct counter, the counter
 The terminal shutdown no longer releases the Reborn commander immediately. It starts the reinforcement phase; the second wave's native death counter then fires `relay_wave2_cleared`, whose relay releases the commander. This prevents the commander and the two Reborn reinforcements from entering the same encounter simultaneously. The content validator now checks both the wave-two-to-commander link and the absence of the old early-spawn link. This is source-level wiring validation; actual combat pacing still requires an in-game test.
 
 The commander entrance now has a three-second native `target_delay` after the second wave clears. Cade's reinforcement-clear line can play before the boss arrives, rather than having the commander appear at the same instant as the last enemy's defeat. The validator checks the delay and its downstream relay to the commander spawner.
+
+
+## Commander dialogue trigger correction
+
+The commander introduction is now triggered by `relay_wave2_cleared`, alongside the delayed commander release, rather than by the terminal's `relay_shutdown_print`. This prevents the terminal interaction from independently firing the commander introduction after the reinforcement encounter has already released the boss. The mission manifest runtime-dialogue entry now points to the same encounter event. The commander still uses the native NPC death counter and the gated extraction chain.
