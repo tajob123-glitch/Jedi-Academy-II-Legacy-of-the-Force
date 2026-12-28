@@ -4,7 +4,6 @@ on:
   push:
     branches: [openjk-mobile]
     paths:
-      - ".github/workflows/openjk-macos.yml"
       - ".gitmodules"
       - "engine/openjk"
       - "sequel/**"
@@ -30,13 +29,26 @@ jobs:
           test -f engine/openjk/CMakeLists.txt
           test "$(git -C engine/openjk rev-parse HEAD)" = "16ccbb46f10faa5c5e4b4aac273d199d81853d19"
 
-      - name: Install SDL2
-        run: brew install sdl2
+      - name: Install build dependencies
+        run: brew install sdl2 ccache
+
+      - name: Restore compiler cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: openjk-macos-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-${{ github.sha }}
+          restore-keys: |
+            openjk-macos-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-
+
+      - name: Configure compiler cache
+        run: ccache --zero-stats
 
       - name: Configure native Apple Silicon build
         run: |
           cmake -S engine/openjk -B engine/openjk/build-macos -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
             -DMakeApplicationBundles=ON \
@@ -60,6 +72,10 @@ jobs:
 
       - name: Compile original single-player engine
         run: cmake --build engine/openjk/build-macos --parallel 3
+
+      - name: Show compiler cache results
+        if: always()
+        run: ccache --show-stats
 
       - name: Package macOS app bundle
         run: |
