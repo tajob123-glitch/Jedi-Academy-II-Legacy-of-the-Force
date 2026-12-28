@@ -341,6 +341,7 @@
 "classname" "NPC_spawner"
 "origin" "1456 768 40"
 "NPC_type" "reborn"
+"NPC_target" "relay_wave2_counter"
 "count" "2"
 "wait" "0.5"
 "targetname" "relay_security_wave_2"
@@ -634,6 +635,38 @@
 "origin" "960 768 192"
 }
 
+{
+"classname" "target_counter"
+"targetname" "relay_wave2_counter"
+"target" "relay_wave2_cleared"
+"count" "2"
+"origin" "1456 768 160"
+}
+{
+"classname" "target_print"
+"targetname" "relay_wave2_cleared"
+"message" "REINFORCEMENTS DEFEATED: The relay control room is clear."
+"origin" "1456 768 128"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_wave2_cleared"
+"target" "relay_wave2_dialogue_delay"
+"origin" "1456 768 192"
+}
+{
+"classname" "target_delay"
+"targetname" "relay_wave2_dialogue_delay"
+"target" "relay_wave2_dialogue"
+"wait" "1"
+"origin" "1456 768 208"
+}
+{
+"classname" "target_print"
+"targetname" "relay_wave2_dialogue"
+"message" "CADE: That's the last of them. I can reach the console."
+"origin" "1456 768 144"
+}
 {
 "classname" "target_counter"
 "targetname" "relay_commander_counter"
