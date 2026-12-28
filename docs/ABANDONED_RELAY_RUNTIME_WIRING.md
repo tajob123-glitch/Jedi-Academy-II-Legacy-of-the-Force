@@ -75,3 +75,10 @@ For the sequel HUD, keep the original save layout intact. Before implementing a 
 The first dialogue beats are now connected to the map's native entity chain rather than existing only in the JSON design notes. The map uses original `target_delay` and `target_print` entities to sequence short on-screen dialogue after mission events: first contact, checkpoint clear, Reborn arrival, terminal shutdown, commander confrontation, commander defeat and extraction. The manifest declares each runtime delay/print pair, and the validator checks that every declared pair resolves to a real native map entity with a non-empty message.
 
 These are timed center-screen text lines, not recorded voice acting, facial animation or a cinematic dialogue system. The Q3Map2 compile and validator still need to pass for the latest map/manifest revision, followed by an in-game pacing and trigger test.
+
+
+## Reinforcement wave tracking
+
+The second encounter now has a native death counter as well. The Reborn spawner sends each defeated NPC to `relay_wave2_counter`; when both are defeated, the map fires `relay_wave2_cleared`, displays a checkpoint message and runs Cade's follow-up line through a native delay/print chain. This makes the reinforcement encounter's completion observable in the level rather than relying only on the manifest's encounter count.
+
+The validator checks that the spawner points to the correct counter, the counter expects both NPCs, and the completion target exists. The terminal remains the separate action that releases the commander encounter.
