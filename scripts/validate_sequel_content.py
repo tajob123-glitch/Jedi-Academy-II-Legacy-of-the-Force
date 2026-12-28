@@ -139,6 +139,14 @@ def validate(path: Path) -> list[str]:
                           if e.get("classname") == "target_activate"]
             if not any(e.get("target") == trigger_name for e in activators):
                 errors.append(f"{map_path}: target_activate {activation_name} must enable exit trigger {trigger_name}")
+            commander_counters = [e for e in named.get("relay_commander_counter", [])
+                                  if e.get("classname") == "target_counter"]
+            commander_relays = []
+            for counter in commander_counters:
+                commander_relays.extend(e for e in named.get(counter.get("target"), [])
+                                        if e.get("classname") == "target_relay")
+            if not any(e.get("target") == activation_name for e in commander_relays):
+                errors.append(f"{map_path}: commander defeat counter must lead to exit activation {activation_name}")
         elif exit_config.get("requires_objectives_complete"):
             errors.append(f"{path}: gated exit is missing runtime_gate wiring")
 
