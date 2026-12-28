@@ -94,3 +94,8 @@ The commander entrance now has a three-second native `target_delay` after the se
 ## Commander dialogue trigger correction
 
 The commander introduction is now triggered by `relay_wave2_cleared`, alongside the delayed commander release, rather than by the terminal's `relay_shutdown_print`. This prevents the terminal interaction from independently firing the commander introduction after the reinforcement encounter has already released the boss. The mission manifest runtime-dialogue entry now points to the same encounter event. The commander still uses the native NPC death counter and the gated extraction chain.
+
+
+## Corrected commander release gate
+
+The reinforcement-clear event now ends the second wave without spawning the commander. The commander release is delayed from `relay_shutdown_print`, which is fired by the control terminal. The source validator explicitly rejects any `relay_wave2_cleared` delay that targets `relay_commander_release` and requires the terminal shutdown chain to release the commander after its delay. This preserves the intended story order: clear the room, operate the terminal, then face the commander.
