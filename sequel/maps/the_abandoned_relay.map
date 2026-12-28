@@ -669,13 +669,25 @@
 "origin" "1456 768 144"
 }
 {
+"classname" "target_delay"
+"targetname" "relay_wave2_cleared"
+"target" "relay_commander_release"
+"wait" "3"
+"origin" "1456 768 208"
+}
 {
 "classname" "target_relay"
 "targetname" "relay_commander_release"
 "target" "relay_commander"
 "origin" "1456 768 224"
 }
-
+{
+"classname" "target_counter"
+"targetname" "relay_commander_counter"
+"target" "relay_commander_cleared"
+"count" "1"
+"origin" "1840 768 160"
+}
 "classname" "target_counter"
 "targetname" "relay_commander_counter"
 "target" "relay_commander_cleared"
