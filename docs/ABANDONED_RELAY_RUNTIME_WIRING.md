@@ -68,3 +68,10 @@ The pinned original game source was also checked before changing objective handl
 - The mission JSON is still not read by the game. Adding objective enum entries or changing the saved client/session layout would risk compatibility with existing Jedi Academy saves.
 
 For the sequel HUD, keep the original save layout intact. Before implementing a new persistent mission-state store, inspect the save-game chunk reader/writer's compatibility rules and the client UI's objective-data lookup. Do not assume an unknown custom chunk is safely ignored, and do not repurpose original objective IDs until their existing campaign use is audited.
+
+
+## Native dialogue pass
+
+The first dialogue beats are now connected to the map's native entity chain rather than existing only in the JSON design notes. The map uses original `target_delay` and `target_print` entities to sequence short on-screen dialogue after mission events: first contact, checkpoint clear, Reborn arrival, terminal shutdown, commander confrontation, commander defeat and extraction. The manifest declares each runtime delay/print pair, and the validator checks that every declared pair resolves to a real native map entity with a non-empty message.
+
+These are timed center-screen text lines, not recorded voice acting, facial animation or a cinematic dialogue system. The Q3Map2 compile and validator still need to pass for the latest map/manifest revision, followed by an in-game pacing and trigger test.
