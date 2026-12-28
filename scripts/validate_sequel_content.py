@@ -97,6 +97,26 @@ def validate(path: Path) -> list[str]:
             marker = encounter.get("spawn_marker")
             if marker not in relay_targets and marker not in trigger_targets:
                 errors.append(f"{map_path}: encounter {encounter.get('id')} is not connected to a trigger/relay chain")
+
+        # Native NPC_spawner death targets must feed a target_counter whose
+        # completion target activates the next encounter relay.
+        for encounter in encounters:
+            marker = encounter.get("spawn_marker")
+            spawners = [e for e in named.get(marker, []) if e.get("classname") == "NPC_spawner"]
+            for spawner in spawners:
+                death_target = spawner.get("NPC_target")
+                if not death_target:
+                    continue
+                counters = [e for e in named.get(death_target, []) if e.get("classname") == "target_counter"]
+                if not counters:
+                    errors.append(f"{map_path}: NPC_spawner {marker} has NPC_target {death_target} but no matching target_counter")
+                    continue
+                for counter in counters:
+                    if int(counter.get("count", "0")) != int(spawner.get("count", "0")):
+                        errors.append(f"{map_path}: target_counter {death_target} count does not match NPC_spawner {marker} count")
+                    completion_target = counter.get("target")
+                    if not completion_target or completion_target not in relay_targets:
+                        errors.append(f"{map_path}: target_counter {death_target} does not activate a target_relay chain")
     return errors
 
 def main() -> int:
