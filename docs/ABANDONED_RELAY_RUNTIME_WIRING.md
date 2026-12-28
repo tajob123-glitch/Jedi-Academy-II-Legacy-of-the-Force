@@ -16,7 +16,9 @@ This mission is authored for the Jedi Academy single-player entity system, not t
 3. When the counter reaches zero, it activates the second named NPC spawner through the `relay_wave1_cleared` target chain.
 4. The control-sector `trigger_once` displays the control-room message; it does not itself activate the second wave.
 5. The relay shutdown `func_button` sends the shutdown message and activates the Reborn commander spawner.
-6. The exit `trigger_once` displays the mission-complete message.
+6. The exit `trigger_once` is marked INACTIVE (spawnflag 128) at map start, so touching the extraction area early does nothing.
+7. When the commander dies, the NPC death target increments `relay_commander_counter`. Its completion fires the `relay_commander_cleared` chain, which displays the commander-defeated message and then fires `relay_escape_update`.
+8. The `target_activate` entity named `relay_escape_update` clears the inactive state on `relay_exit_trigger`. Only then can the exit `trigger_once` display mission completion.
 7. `target_position` entities provide named mission markers; the mission JSON records the higher-level objective and checkpoint data.
 
 The wave-one death counter is wired using native Jedi Academy entity behaviour, but it still needs an in-game test with the actual NPC assets. The map compile and source validators do not prove that the encounter plays correctly.
@@ -43,3 +45,26 @@ The mission manifest now includes a staged radio/confrontation dialogue pass, si
 3. Connect mission dialogue and objective state to native game/cgame UI and save behaviour.
 4. Reuse the original saber combat and Force-power systems first; tune timing, enemy reactions and input only after a baseline in-game test.
 5. Add the missing Force powers by extending the original game's existing power framework rather than creating a parallel combat system.
+
+
+## Commander-gated extraction — verified native behaviour
+
+The pinned OpenJK iOS source at `16ccbb46f10faa5c5e4b4aac273d199d81853d19` was inspected for the exit gate:
+
+- `code/game/g_spawn.cpp` registers `target_activate` and `target_deactivate`.
+- `code/game/g_utils.cpp` implements `target_activate` by calling `G_SetActiveState(self->target, ACT_ACTIVE)`; that clears `SVF_INACTIVE` on the named target entities.
+- `code/game/g_trigger.cpp` checks `SVF_INACTIVE` before allowing a trigger to fire, and `InitTrigger` applies spawnflag 128 as the inactive state.
+- The mission's exit trigger is therefore disabled at spawn and enabled by the existing commander-death target chain. No new engine entity or custom C++ behaviour was needed.
+
+The map's gated version compiled successfully with the pinned Q3Map2 CI toolchain. The source/manifest validator also passes on the latest branch head. Neither result substitutes for an in-game mission test.
+
+## Existing objective and save-game constraints
+
+The pinned original game source was also checked before changing objective handling:
+
+- `objectives.h` explicitly warns not to change `MAX_MISSION_OBJ`, because it affects the save-game structure. The fixed `MAX_OBJECTIVES` enum and objective table are part of the original mission system.
+- `g_objectives.cpp` saves and loads the player's `mission_objectives` array using the existing `OBJT` save-game chunk.
+- `g_cmds.cpp` exposes `setobjective` and `viewobjective`, which operate on the fixed objective array; they are not a general manifest loader.
+- The mission JSON is still not read by the game. Adding objective enum entries or changing the saved client/session layout would risk compatibility with existing Jedi Academy saves.
+
+For the sequel HUD, keep the original save layout intact. Before implementing a new persistent mission-state store, inspect the save-game chunk reader/writer's compatibility rules and the client UI's objective-data lookup. Do not assume an unknown custom chunk is safely ignored, and do not repurpose original objective IDs until their existing campaign use is audited.
