@@ -43,8 +43,12 @@ jobs:
       - name: Compile Abandoned Relay geometry
         run: |
           mkdir -p build/relay
+          set -o pipefail
           q3map2-build/q3map2 -v -game ja -fs_basepath "$GITHUB_WORKSPACE" -fs_game base -bsp -meta sequel/maps/the_abandoned_relay.map 2>&1 | tee build/relay/q3map2.log
+          grep -Eq '[1-9][0-9]* total world brushes' build/relay/q3map2.log
+          grep -Eq '[1-9][0-9]* shaderInfo' build/relay/q3map2.log
           test -s sequel/maps/the_abandoned_relay.bsp
+          test "$(stat -c%s sequel/maps/the_abandoned_relay.bsp)" -gt 4096
           cp sequel/maps/the_abandoned_relay.bsp build/relay/the_abandoned_relay.bsp
           mkdir -p build/pk3/maps
           cp build/relay/the_abandoned_relay.bsp build/pk3/maps/
