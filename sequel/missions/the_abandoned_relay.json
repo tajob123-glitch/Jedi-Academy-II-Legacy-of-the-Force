@@ -232,13 +232,71 @@
   "force_abilities": [
     {
       "id": "force_push",
+      "rank": 1,
       "input_action": "force_push",
       "effect": "apply_impulse",
       "target_filter": [
         "enemy",
         "physics_object"
       ],
-      "cooldown_seconds": 2
+      "cooldown_seconds": 2,
+      "combat_use": "interrupt attacks, create space, knock enemies from ledges"
+    },
+    {
+      "id": "force_pull",
+      "rank": 1,
+      "input_action": "force_pull",
+      "effect": "pull_target",
+      "target_filter": [
+        "enemy",
+        "physics_object",
+        "weapon"
+      ],
+      "cooldown_seconds": 2,
+      "combat_use": "pull blasters away, drag enemies into saber range"
+    },
+    {
+      "id": "force_speed",
+      "rank": 1,
+      "input_action": "force_speed",
+      "effect": "temporary_time_scale",
+      "duration_seconds": 4,
+      "cooldown_seconds": 8,
+      "combat_use": "briefly slow perceived combat and improve dodge windows"
+    },
+    {
+      "id": "force_mind_trick",
+      "rank": 2,
+      "input_action": "force_mind_trick",
+      "effect": "confuse_humanoid",
+      "target_filter": [
+        "humanoid"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 12,
+      "combat_use": "temporarily distract one vulnerable enemy"
+    },
+    {
+      "id": "force_lightning",
+      "rank": 3,
+      "input_action": "force_lightning",
+      "effect": "chain_energy_damage",
+      "target_filter": [
+        "enemy"
+      ],
+      "cooldown_seconds": 10,
+      "combat_use": "short-range chain attack; drains Force energy while held"
+    },
+    {
+      "id": "saber_throw",
+      "rank": 2,
+      "input_action": "saber_throw",
+      "effect": "projectile_return",
+      "target_filter": [
+        "enemy"
+      ],
+      "cooldown_seconds": 5,
+      "combat_use": "throw saber through a line of enemies and return to hand"
     }
   ],
   "mission_events": [
@@ -268,6 +326,18 @@
       "trigger": "mission_complete",
       "type": "mission_summary",
       "text": "Cade stops the transmission and escapes with a fragment of the relay's navigation data."
+    },
+    {
+      "trigger": "relay_security_wave_2_spawned",
+      "type": "radio_dialogue",
+      "speaker": "Cade",
+      "text": "A lightsaber? This is more than a security detail."
+    },
+    {
+      "trigger": "relay_commander_spawned",
+      "type": "radio_dialogue",
+      "speaker": "Reborn commander",
+      "text": "You have mistaken this outpost for the source. You are already too late."
     }
   ],
   "exit": {
@@ -279,5 +349,97 @@
   "rewards": {
     "unlocked_force_ability": "force_push",
     "story_flag": "relay_coordinates_recovered"
+  },
+  "dialogue": [
+    {
+      "id": "opening_comms",
+      "trigger": "mission_start",
+      "speaker": "Cade",
+      "delivery": "quiet, alert",
+      "text": "I'm picking up a carrier signal. It's weak, but it's definitely coming from inside this station.",
+      "response": {
+        "speaker": "Unknown ally",
+        "delivery": "radio static",
+        "text": "Then move quickly. If the Remnant brought the relay online, they may already have the coordinates."
+      }
+    },
+    {
+      "id": "first_contact",
+      "trigger": "relay_security_wave_1_spawned",
+      "speaker": "Cade",
+      "delivery": "combat bark",
+      "text": "So much for an abandoned station. Come on, then."
+    },
+    {
+      "id": "security_cleared",
+      "trigger": "relay_security_wave_1_defeated",
+      "speaker": "Cade",
+      "delivery": "breathing hard",
+      "text": "Checkpoint's clear. I'm moving deeper. Keep the channel open."
+    },
+    {
+      "id": "reborn_ambush",
+      "trigger": "relay_security_wave_2_spawned",
+      "speaker": "Cade",
+      "delivery": "tense",
+      "text": "A lightsaber? This is more than a security detail."
+    },
+    {
+      "id": "terminal_shutdown",
+      "trigger": "relay_control_terminal_activated",
+      "speaker": "Cade",
+      "delivery": "focused",
+      "text": "Transmission is down. But the signal was only a relay. Someone wanted me to find this place."
+    },
+    {
+      "id": "commander_intro",
+      "trigger": "relay_commander_spawned",
+      "speaker": "Reborn commander",
+      "delivery": "cold, controlled",
+      "text": "You have mistaken this outpost for the source. You are already too late."
+    },
+    {
+      "id": "commander_defeated",
+      "trigger": "relay_commander_defeated",
+      "speaker": "Cade",
+      "delivery": "urgent",
+      "text": "The data shard is still transmitting. I need to get it out of here."
+    },
+    {
+      "id": "mission_end",
+      "trigger": "mission_complete",
+      "speaker": "Unknown ally",
+      "delivery": "radio",
+      "text": "Cade, we have your signal. Bring that data home. We'll find out who sent it."
+    }
+  ],
+  "combat_design": {
+    "lightsaber": {
+      "stance_options": [
+        "fast",
+        "medium",
+        "strong"
+      ],
+      "combo_chain": true,
+      "directional_attacks": true,
+      "block_and_parry": true,
+      "perfect_parry_window_ms": 220,
+      "stamina_or_force_cost": "block pressure and special moves consume Force energy",
+      "enemy_reactions": [
+        "hit_stagger",
+        "block_recoil",
+        "knockback",
+        "disarm",
+        "defeat"
+      ],
+      "lock_on": true,
+      "target_switch": true,
+      "saber_throw_requires_unlock": true
+    },
+    "force": {
+      "shared_energy_pool": true,
+      "regeneration": "regenerates outside active powers and slowly during combat",
+      "upgrade_path": "mission rewards unlock higher ranks"
+    }
   }
 }
