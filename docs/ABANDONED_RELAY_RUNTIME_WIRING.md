@@ -14,7 +14,7 @@ This mission is authored for the Jedi Academy single-player entity system, not t
 1. The entry `trigger_once` sends the briefing message and activates the first named NPC spawner through a `target_relay`.
 2. Each NPC spawned by the first wave receives its `NPC_target` death target from the spawner. The original `NPC_Spawn_Do` code copies that value to the spawned NPC's `target`, and the original combat death path calls `G_UseTargets`. Both deaths therefore increment the `target_counter`.
 3. When the counter reaches zero, it activates the second named NPC spawner through the `relay_wave1_cleared` target chain.
-4. The control-sector `trigger_once` displays the control-room message; it does not itself activate the second wave.
+4. The control-sector message trigger is separate from a second, initially inactive control-room objective trigger. The Reborn wave-clear chain activates that second trigger through `target_activate`, so entering the room before defeating reinforcements cannot complete `reach_control`. Once enabled, it fires a native `target_relay` and `target_print` objective message.
 5. The relay shutdown `func_button` sends the shutdown message and activates the Reborn commander spawner.
 6. The exit `trigger_once` is marked INACTIVE (spawnflag 128) at map start, so touching the extraction area early does nothing.
 7. When the commander dies, the NPC death target increments `relay_commander_counter`. Its completion fires the `relay_commander_cleared` chain, which displays the commander-defeated message and then fires `relay_escape_update`.
@@ -109,3 +109,8 @@ A follow-up inspection of the pinned source confirms that simply appending a new
 - The original datapad mission owner-draw calls `Draw_DataPad(DP_OBJECTIVES)`, while cgame's objective-update notification reads the existing `missionInfo_Updated` and `cg_updatedDataPadObjective` signals. These paths are coupled to the legacy objective data and UI.
 
 Implementation decision: do not append a custom chunk to the legacy save stream, change `MAX_MISSION_OBJ`, alter the saved client/session layout, or repurpose an original campaign objective slot. The next sequel-state implementation should first define a separately versioned sequel save container (or a formally versioned extension at the save-system level), then add its own runtime/UI bridge. The current mission JSON and map prompts remain authoring data and native level messaging, not persistent objective tracking.
+
+
+## Control-room objective trigger
+
+The previously missing `reach_control` map event is now wired as native entities. A second `trigger_once` occupies the control-room volume but starts inactive (spawnflag 128). When the Reborn death counter completes, the `relay_wave2_cleared` target chain also activates `relay_control_room_enable`, which enables `relay_reach_control_trigger`. Entering that volume then fires `relay_reach_control` and displays the objective update. This prevents the player from completing the control-room step before clearing the reinforcement wave. The manifest records the matching `relay_control_room_entered` objective event. This is native in-map messaging/progression wiring; it still does not create persistent objective HUD state or load the manifest in the engine.
