@@ -84,18 +84,6 @@ The second encounter now has a native death counter as well. The Reborn spawner 
 The validator checks that the spawner points to the correct counter, the counter expects both NPCs, and the completion target exists. The terminal remains the separate action that releases the commander encounter.
 
 
-## Sequential reinforcement and commander encounter
-
-The terminal shutdown no longer releases the Reborn commander immediately. It starts the reinforcement phase; the second wave's native death counter then fires `relay_wave2_cleared`, whose relay releases the commander. This prevents the commander and the two Reborn reinforcements from entering the same encounter simultaneously. The content validator now checks both the wave-two-to-commander link and the absence of the old early-spawn link. This is source-level wiring validation; actual combat pacing still requires an in-game test.
-
-The commander entrance now has a three-second native `target_delay` after the second wave clears. Cade's reinforcement-clear line can play before the boss arrives, rather than having the commander appear at the same instant as the last enemy's defeat. The validator checks the delay and its downstream relay to the commander spawner.
-
-
-## Commander dialogue trigger correction
-
-The commander introduction is now triggered by `relay_wave2_cleared`, alongside the delayed commander release, rather than by the terminal's `relay_shutdown_print`. This prevents the terminal interaction from independently firing the commander introduction after the reinforcement encounter has already released the boss. The mission manifest runtime-dialogue entry now points to the same encounter event. The commander still uses the native NPC death counter and the gated extraction chain.
-
-
 ## Corrected commander release gate
 
 The reinforcement-clear event now ends the second wave without spawning the commander. The commander release is delayed from `relay_shutdown_print`, which is fired by the control terminal. The source validator explicitly rejects any `relay_wave2_cleared` delay that targets `relay_commander_release` and requires the terminal shutdown chain to release the commander after its delay. This preserves the intended story order: clear the room, operate the terminal, then face the commander.
@@ -104,3 +92,8 @@ The reinforcement-clear event now ends the second wave without spawning the comm
 ## Terminal-to-commander delay chain
 
 The terminal shutdown now targets a three-second `target_delay` named `relay_shutdown_print`, which then fires `relay_commander_release`. That targetname activates the native commander `target_relay` and a second one-second dialogue delay leading to `relay_commander_line`. The manifest's `commander_intro` entry points to the latter delay targetname. This keeps the boss spawn and its introduction behind the terminal interaction while preserving the deliberate pause.
+
+
+## Current encounter order — authoritative map wiring
+
+The current map and validator use this order: the first counter starts the Reborn wave; the second counter reports that the reinforcement room is clear and plays Cade's follow-up line, but does not release the commander. The player then activates the control terminal. Its shared targetname fires the shutdown print, a two-second terminal dialogue delay, and a separate three-second delay. That three-second delay targets `relay_commander_release`, which activates the commander spawner and starts a one-second delay for the commander's introduction. The commander death counter then unlocks the inactive extraction trigger. This is the intended current source wiring; earlier notes in this document describing the second wave itself releasing the commander have been removed.
