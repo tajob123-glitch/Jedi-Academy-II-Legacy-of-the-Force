@@ -17,7 +17,7 @@ Priorities:
 
 ## Engine-specific reality
 
-The pinned OpenJK source is the gameplay and engine foundation. Its current single-player vanilla renderer is based on desktop OpenGL; the existing renderer setup is not a drop-in modern Metal renderer and does not provide hardware ray tracing by default.
+The pinned OpenJK source is the gameplay and engine foundation. The single-player vanilla renderer has a desktop OpenGL path and, in the pinned iOS fork, an `OPENJK_GLES` compatibility path using GL4ES. The iOS build configuration uses that renderer module route; it is not a native Metal renderer and does not provide hardware ray tracing by default. See `docs/PINNED_RENDERER_AUDIT.md` for the source-level findings.
 
 Do not describe the game as PS4-quality, ray-traced or visually upgraded until those features have been implemented and demonstrated in a running build.
 
@@ -40,7 +40,7 @@ Keep the existing renderer as the compatibility/reference path while modernising
 ### Stage 3 — renderer abstraction and mobile path
 - Keep gameplay, world data, animation and semantic input independent of the graphics API.
 - Define a renderer boundary so the original desktop OpenGL backend remains a reference implementation.
-- Develop an iOS-compatible Metal backend as a separate, incremental implementation; SDL iOS support alone does not make desktop OpenGL calls compatible with Metal.
+- First validate and optimise the existing iOS `OPENJK_GLES`/GL4ES route on a real device. Consider a native Metal backend only as a separately scoped future option if measured limitations justify it.
 - Prove geometry, textures, depth, blending, animated Ghoul2 characters, lightsaber transparency and dynamic lights before porting large maps.
 - Use device-specific quality tiers, texture streaming/budgets and scalable shadow/effect settings.
 
@@ -62,7 +62,7 @@ Create and validate assets in formats and resolutions that fit the runtime:
 The game should scale instead of forcing every device to render the same scene:
 - Desktop high: higher texture resolution, denser effects, better shadows and optional advanced post-processing.
 - Desktop balanced: controlled shadow distance, texture budgets and effects.
-- iPhone: Metal backend, reduced render resolution where needed, conservative shadow and particle budgets, thermal-aware frame pacing.
+- iPhone: validated GL4ES/GLES compatibility path initially, reduced render resolution where needed, conservative shadow and particle budgets, thermal-aware frame pacing. A native Metal backend remains a future option, not an existing capability.
 
 Exact frame-rate and memory targets must be set after profiling on the actual Mac and iPhone hardware. Do not invent performance claims before measurement.
 
