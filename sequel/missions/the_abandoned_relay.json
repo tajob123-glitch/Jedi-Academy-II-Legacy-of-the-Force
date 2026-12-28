@@ -307,7 +307,7 @@
       "text": "That signal didn't come from an empty station. Someone's using this relay."
     },
     {
-      "trigger": "relay_security_wave_1_defeated",
+      "trigger": "relay_wave1_cleared",
       "type": "objective_update",
       "objective": "reach_control"
     },
@@ -405,7 +405,7 @@
     },
     {
       "id": "commander_defeated",
-      "trigger": "relay_commander_defeated",
+      "trigger": "relay_commander_cleared",
       "speaker": "Cade",
       "delivery": "urgent",
       "text": "The data shard is still transmitting. I need to get it out of here."
