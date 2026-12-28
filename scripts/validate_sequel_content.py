@@ -66,7 +66,7 @@ def validate(path: Path) -> list[str]:
     }
     for trigger, objective_id in (
         ("relay_wave1_cleared", "clear_checkpoint"),
-        ("relay_wave2_cleared", "reach_control"),
+        ("relay_wave2_cleared", "clear_reinforcements"),
         ("relay_control_terminal_activated", "stop_transmission"),
         ("relay_commander_cleared", "escape"),
     ):
