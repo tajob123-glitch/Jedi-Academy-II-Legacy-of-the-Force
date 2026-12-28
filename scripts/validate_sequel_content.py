@@ -125,6 +125,22 @@ def validate(path: Path) -> list[str]:
         if not any(e.get("classname") == "target_position" for e in exit_markers):
             errors.append(f"{map_path}: mission exit marker {exit_config.get('marker')} is missing")
 
+        # Dialogue entries declared as runtime chains must resolve to
+        # native target_delay and target_print entities in the linked map.
+        for line in data.get("runtime_dialogue", []):
+            delay_name = line.get("delay_targetname")
+            print_name = line.get("print_targetname")
+            delays = [e for e in named.get(delay_name, [])
+                      if e.get("classname") == "target_delay"]
+            prints = [e for e in named.get(print_name, [])
+                      if e.get("classname") == "target_print"]
+            if not delays:
+                errors.append(f"{map_path}: dialogue {line.get('id')} has no native target_delay {delay_name}")
+            elif not any(e.get("target") == print_name for e in delays):
+                errors.append(f"{map_path}: dialogue delay {delay_name} does not target {print_name}")
+            if not prints:
+                errors.append(f"{map_path}: dialogue {line.get('id')} has no native target_print {print_name}")
+
         # A gated exit must begin inactive and only be enabled by the
         # commander-defeat target chain. This uses native target_activate.
         runtime_gate = exit_config.get("runtime_gate")
