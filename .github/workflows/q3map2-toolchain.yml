@@ -2,10 +2,11 @@ name: Q3Map2 compiler toolchain
 
 on:
   push:
-    branches: [openjk-mobile]
+    branches: [metal-engine, openjk-mobile]
     paths:
       - ".github/workflows/q3map2-toolchain.yml"
       - "sequel/maps/**"
+      - "base/scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -42,15 +43,19 @@ jobs:
       - name: Compile Abandoned Relay geometry
         run: |
           mkdir -p build/relay
-          q3map2-build/q3map2 -v -game ja -fs_basepath "$GITHUB_WORKSPACE" -fs_game base -bsp -meta sequel/maps/the_abandoned_relay.map
+          q3map2-build/q3map2 -v -game ja -fs_basepath "$GITHUB_WORKSPACE" -fs_game base -bsp -meta sequel/maps/the_abandoned_relay.map 2>&1 | tee build/relay/q3map2.log
           test -s sequel/maps/the_abandoned_relay.bsp
           cp sequel/maps/the_abandoned_relay.bsp build/relay/the_abandoned_relay.bsp
-      - name: Upload compiler and compiled greybox
+          mkdir -p build/pk3/maps
+          cp build/relay/the_abandoned_relay.bsp build/pk3/maps/
+          (cd build/pk3 && zip -r ../LegacyOfTheForce-Dev-FIXED.pk3 maps)
+          unzip -l build/LegacyOfTheForce-Dev-FIXED.pk3
+      - name: Upload corrected development PK3 and build log
         uses: actions/upload-artifact@v4
         with:
-          name: q3map2-abandoned-relay-greybox
+          name: LegacyOfTheForce-Dev-FIXED
           path: |
-            q3map2-build/q3map2
+            build/LegacyOfTheForce-Dev-FIXED.pk3
+            build/relay/q3map2.log
             q3map2-help.txt
-            build/relay/the_abandoned_relay.bsp
           retention-days: 14
