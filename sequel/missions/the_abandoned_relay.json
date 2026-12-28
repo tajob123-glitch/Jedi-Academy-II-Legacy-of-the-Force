@@ -422,7 +422,7 @@
     {"id": "first_contact", "delay_targetname": "relay_intro_print", "print_targetname": "relay_first_contact_line"},
     {"id": "checkpoint_clear", "delay_targetname": "relay_wave1_cleared", "print_targetname": "relay_checkpoint_line"},
     {"id": "reborn_ambush", "delay_targetname": "relay_wave1_cleared", "print_targetname": "relay_reborn_line"},
-    {"id": "reinforcements_defeated", "delay_targetname": "relay_wave2_cleared", "print_targetname": "relay_wave2_dialogue"},
+    {"id": "reinforcements_defeated", "delay_targetname": "relay_wave2_dialogue_delay", "print_targetname": "relay_wave2_dialogue"},
     {"id": "terminal_shutdown", "delay_targetname": "relay_shutdown_print", "print_targetname": "relay_terminal_line"},
     {"id": "commander_intro", "delay_targetname": "relay_shutdown_print", "print_targetname": "relay_commander_line"},
     {"id": "commander_defeated", "delay_targetname": "relay_commander_cleared", "print_targetname": "relay_shard_line"},
