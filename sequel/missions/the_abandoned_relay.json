@@ -344,7 +344,11 @@
   "exit": {
     "marker": "relay_exit",
     "requires_objectives_complete": true,
-    "completion_state": "mission_complete"
+    "completion_state": "mission_complete",
+    "runtime_gate": {
+      "trigger_targetname": "relay_exit_trigger",
+      "activation_targetname": "relay_escape_update"
+    }
   },
   "save_checkpoint": "after_relay_security_wave_1",
   "rewards": {
