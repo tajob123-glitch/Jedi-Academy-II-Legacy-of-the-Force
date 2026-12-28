@@ -41,6 +41,14 @@ jobs:
           test -f q3map2/tools/quake3/q3map2/game_ja.h
           q3map2-build/q3map2 -help > q3map2-help.txt 2>&1 || true
           grep -q -- "-game" q3map2-help.txt
+      - name: Create compiler fallback white texture
+        run: |
+          mkdir -p base/textures/common
+          python3 - <<'PY'
+          import struct
+          header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, 2, 2, 24, 0x20)
+          open("base/textures/common/white.tga", "wb").write(header + bytes([255,255,255]) * 4)
+          PY
       - name: Compile Abandoned Relay geometry
         run: |
           mkdir -p build/relay
