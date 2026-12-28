@@ -315,7 +315,7 @@
     {
       "trigger": "relay_wave1_cleared",
       "type": "objective_update",
-      "objective": "reach_control"
+      "objective": "clear_checkpoint"
     },
     {
       "trigger": "relay_control_terminal_activated",
@@ -345,6 +345,16 @@
       "type": "radio_dialogue",
       "speaker": "Reborn commander",
       "text": "You have mistaken this outpost for the source. You are already too late."
+    },
+    {
+      "trigger": "relay_wave2_cleared",
+      "type": "objective_update",
+      "objective": "reach_control"
+    },
+    {
+      "trigger": "relay_control_terminal_activated",
+      "type": "objective_update",
+      "objective": "defeat_commander"
     }
   ],
   "exit": {
