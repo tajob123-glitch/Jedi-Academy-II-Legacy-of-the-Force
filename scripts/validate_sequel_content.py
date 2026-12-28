@@ -62,9 +62,18 @@ def validate(path: Path) -> list[str]:
                 errors.append(f"{path}: invalid state transition {transition}")
         if encounter.get("count", 0) < 1:
             errors.append(f"{path}: encounter {encounter.get('id')} must spawn at least one enemy")
+    supported_objective_types = {"reach_marker", "defeat_all_enemies", "interact"}
     for objective in objectives:
-        if objective.get("type") == "interact" and not objective.get("target"):
-            errors.append(f"{path}: interaction objective {objective.get('id')} has no target")
+        objective_id = objective.get("id", "<unnamed>")
+        objective_type = objective.get("type")
+        if objective_type not in supported_objective_types:
+            errors.append(f"{path}: objective {objective_id} has unsupported type {objective_type}")
+        if objective_type in {"interact", "reach_marker"} and not objective.get("target"):
+            errors.append(f"{path}: {objective_type} objective {objective_id} has no target")
+        if objective_type == "defeat_all_enemies" and not objective.get("target_group"):
+            errors.append(f"{path}: defeat_all_enemies objective {objective_id} has no target_group")
+        if not objective.get("completion_text"):
+            errors.append(f"{path}: objective {objective_id} has no completion_text")
     exit_config = data["exit"]
     if exit_config.get("requires_objectives_complete") and not exit_config.get("completion_state"):
         errors.append(f"{path}: gated exit requires a completion_state")
