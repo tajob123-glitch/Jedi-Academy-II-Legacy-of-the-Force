@@ -67,6 +67,7 @@ def validate(path: Path) -> list[str]:
     for trigger, objective_id in (
         ("relay_wave1_cleared", "clear_checkpoint"),
         ("relay_wave2_cleared", "clear_reinforcements"),
+        ("relay_control_room_entered", "reach_control"),
         ("relay_control_terminal_activated", "stop_transmission"),
         ("relay_commander_cleared", "escape"),
     ):
@@ -197,6 +198,30 @@ def validate(path: Path) -> list[str]:
         if not any(int(e.get("count", "0")) == 2 and e.get("target") == "relay_wave2_cleared"
                    for e in wave2_counters):
             errors.append(f"{map_path}: relay_wave2_counter must count both Reborn reinforcements and fire relay_wave2_cleared")
+        # The control-room objective is deliberately gated until the
+        # Reborn reinforcement counter completes. The trigger occupies the
+        # control-room volume but is activated only by the wave-two clear chain.
+        control_triggers = [e for e in named.get("relay_reach_control_trigger", [])
+                            if e.get("classname") == "trigger_once"]
+        if not any(int(e.get("spawnflags", "0"), 0) & 128 for e in control_triggers):
+            errors.append(f"{map_path}: reach_control trigger must begin inactive")
+        control_enable = [e for e in named.get("relay_control_room_enable", [])
+                          if e.get("classname") == "target_activate"]
+        if not any(e.get("target") == "relay_reach_control_trigger" for e in control_enable):
+            errors.append(f"{map_path}: control-room activation must enable the reach_control trigger")
+        wave2_relays = [e for e in named.get("relay_wave2_cleared", [])
+                        if e.get("classname") == "target_relay"]
+        if not any(e.get("target") == "relay_control_room_enable" for e in wave2_relays):
+            errors.append(f"{map_path}: wave-two clear must enable the control-room objective trigger")
+        reach_relays = [e for e in named.get("relay_reach_control", [])
+                        if e.get("classname") == "target_relay"]
+        if not any(e.get("target") == "relay_control_room_print" for e in reach_relays):
+            errors.append(f"{map_path}: reach_control trigger must display its objective update")
+        reach_prints = [e for e in named.get("relay_control_room_print", [])
+                        if e.get("classname") == "target_print" and e.get("message", "").strip()]
+        if not reach_prints:
+            errors.append(f"{map_path}: reach_control objective update target_print is missing")
+
         # The commander must not spawn when wave two is defeated. The terminal
         # shutdown is the deliberate story beat that releases the commander.
         premature_release = [e for e in named.get("relay_wave2_cleared", [])
