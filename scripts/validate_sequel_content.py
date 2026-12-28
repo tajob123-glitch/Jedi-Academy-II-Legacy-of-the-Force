@@ -125,6 +125,36 @@ def validate(path: Path) -> list[str]:
         if not any(e.get("classname") == "target_position" for e in exit_markers):
             errors.append(f"{map_path}: mission exit marker {exit_config.get('marker')} is missing")
 
+        # Verify the first encounter is actually reachable from the entry trigger,
+        # and that its death counter advances to the Reborn reinforcement wave.
+        entry_triggers = [e for e in entities if e.get("classname") == "trigger_once"
+                          and e.get("target") == "relay_intro_print"]
+        entry_relays = [e for e in named.get("relay_intro_print", [])
+                        if e.get("classname") == "target_relay"]
+        if not entry_triggers or not any(e.get("target") == "relay_security_wave_1"
+                                         for e in entry_relays):
+            errors.append(f"{map_path}: entry trigger must start the first security encounter")
+        wave1_spawners = [e for e in named.get("relay_security_wave_1", [])
+                          if e.get("classname") == "NPC_spawner"]
+        wave1_counters = [e for e in named.get("relay_wave1_counter", [])
+                          if e.get("classname") == "target_counter"]
+        if not any(e.get("NPC_target") == "relay_wave1_counter" for e in wave1_spawners):
+            errors.append(f"{map_path}: first security wave is not wired to relay_wave1_counter")
+        if not any(int(e.get("count", "0")) == 2 and e.get("target") == "relay_wave1_cleared"
+                   for e in wave1_counters):
+            errors.append(f"{map_path}: relay_wave1_counter must count both guards and fire relay_wave1_cleared")
+        wave1_clear_relays = [e for e in named.get("relay_wave1_cleared", [])
+                              if e.get("classname") == "target_relay"]
+        if not any(e.get("target") == "relay_security_wave_2" for e in wave1_clear_relays):
+            errors.append(f"{map_path}: clearing the first wave must start the Reborn reinforcement wave")
+
+        # The relay terminal is the only intended path that starts the commander
+        # release sequence; the second wave clear only reports the room is secure.
+        terminal_buttons = [e for e in named.get("relay_control_terminal", [])
+                            if e.get("classname") == "func_button"]
+        if not any(e.get("target") == "relay_shutdown_print" for e in terminal_buttons):
+            errors.append(f"{map_path}: relay control terminal must start the shutdown sequence")
+
         wave2_spawners = [e for e in named.get("relay_security_wave_2", [])
                            if e.get("classname") == "NPC_spawner"]
         wave2_counters = [e for e in named.get("relay_wave2_counter", [])
