@@ -1,0 +1,86 @@
+name: OpenJK WebAssembly build
+
+on:
+  push:
+    branches: [openjk-mobile]
+    paths:
+      - ".gitmodules"
+      - "engine/openjk"
+      - ".github/workflows/openjk-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-single-player:
+    name: Build the pinned OpenJK single-player engine for browsers
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out this project and its pinned engine
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Verify the exact engine revision
+        run: |
+          test -f engine/openjk/CMakeLists.txt
+          test "$(git -C engine/openjk rev-parse HEAD)" = "16ccbb46f10faa5c5e4b4aac273d199d81853d19"
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build git
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+          actions-cache-folder: emsdk-cache
+
+      - name: Configure browser build
+        run: |
+          emcmake cmake -S engine/openjk -B engine/openjk/build-web -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBuildMPEngine=OFF \
+            -DBuildMPRdVanilla=OFF \
+            -DBuildMPDed=OFF \
+            -DBuildMPGame=OFF \
+            -DBuildMPCGame=OFF \
+            -DBuildMPUI=OFF \
+            -DBuildMPRend2=OFF \
+            -DBuildSPEngine=ON \
+            -DBuildSPGame=ON \
+            -DBuildSPRdVanilla=ON \
+            -DBuildJK2SPEngine=OFF \
+            -DBuildJK2SPGame=OFF \
+            -DBuildJK2SPRdVanilla=OFF \
+            -DUseInternalPNG=ON \
+            -DUseInternalJPEG=ON \
+            -DUseInternalSDL2=OFF \
+            -DCMAKE_C_FLAGS="-O2" \
+            -DCMAKE_CXX_FLAGS="-O2" \
+            -DCMAKE_EXE_LINKER_FLAGS="-sMAIN_MODULE=1 -sUSE_SDL=2 -sLEGACY_GL_EMULATION=1 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=2GB -sASYNCIFY" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-sSIDE_MODULE=1"
+
+      - name: Compile the original single-player targets
+        run: |
+          cmake --build engine/openjk/build-web --parallel 2
+
+      - name: Collect browser build outputs
+        run: |
+          mkdir -p dist/openjk-web
+          find engine/openjk/build-web -maxdepth 4 -type f \
+            \( -name "*.html" -o -name "*.js" -o -name "*.wasm" -o -name "*.data" -o -name "*.so" \) \
+            -exec cp {} dist/openjk-web/ \;
+          find dist/openjk-web -maxdepth 1 -type f -print
+          test -n "$(find dist/openjk-web -maxdepth 1 -type f -name "*.wasm" -print -quit)"
+
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenJK-WebAssembly-openjk-mobile
+          path: dist/openjk-web/*
+          if-no-files-found: error
+          retention-days: 14
