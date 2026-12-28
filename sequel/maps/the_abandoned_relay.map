@@ -349,6 +349,7 @@
 "classname" "NPC_spawner"
 "origin" "1840 768 40"
 "NPC_type" "reborn_dual"
+"NPC_target" "relay_commander_counter"
 "count" "1"
 "wait" "0.5"
 "targetname" "relay_commander"
@@ -538,4 +539,30 @@
 "targetname" "relay_wave1_cleared"
 "target" "relay_security_wave_2"
 "origin" "960 768 192"
+}
+
+{
+"classname" "target_counter"
+"targetname" "relay_commander_counter"
+"target" "relay_commander_cleared"
+"count" "1"
+"origin" "1840 768 160"
+}
+{
+"classname" "target_print"
+"targetname" "relay_commander_cleared"
+"message" "COMMANDER DEFEATED: The relay data shard is exposed. Reach the extraction point."
+"origin" "1840 768 128"
+}
+{
+"classname" "target_relay"
+"targetname" "relay_commander_cleared"
+"target" "relay_escape_update"
+"origin" "1840 768 192"
+}
+{
+"classname" "target_print"
+"targetname" "relay_escape_update"
+"message" "OBJECTIVE UPDATED: Escape the relay with the recovered navigation data."
+"origin" "1920 768 160"
 }
