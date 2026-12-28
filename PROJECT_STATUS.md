@@ -6,7 +6,7 @@ Active development is on the `openjk-mobile` branch of the user's fork. The `mas
 
 **Current stage: mobile engine baseline and original-content scaffolding.**
 
-The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", now has a compiled original-format Jedi Academy map, a structured mission manifest, three target-triggered encounter spawners, objective triggers, message targets, navigation markers, a usable relay shutdown button and target relays that sequence the three enemy groups. The mission manifest is still project data and is not yet loaded as a complete campaign sequence by the engine; the map has passed Q3Map2 compilation but has not yet been tested in-game.
+The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at `16ccbb46f10faa5c5e4b4aac273d199d81853d19`. The first original mission, "The Abandoned Relay", has an original-format Jedi Academy map, a structured mission manifest, three target-triggered encounter spawners, objective triggers, message targets, navigation markers, a relay shutdown button and target relays that sequence enemy groups. The mission manifest is still project data and is not yet loaded as a complete campaign sequence by the engine; the map has passed Q3Map2 compilation but has not yet been tested in-game. The pinned OpenJK iOS configuration has now compiled successfully in CI and produced an unsigned package. The native Apple Silicon macOS build workflow has been added and its first run is queued; no Mac package is available yet.
 
 ## Verified work
 
@@ -14,8 +14,8 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 - [x] Adopted an existing iOS OpenJK port as the mobile engine candidate.
 - [x] Pinned the iOS engine submodule to a fixed upstream commit.
 - [x] Identified Q3Map2 as the appropriate Jedi Academy map compiler and documented the JA compile profile.
-- [x] Added the iOS build workflow for the pinned OpenJK engine; compilation is currently being tested in CI and no installable iOS package is confirmed yet.
-- [x] Added a native Apple Silicon macOS build workflow that compiles the same pinned OpenJK single-player engine and packages the app bundle. The first macOS build is now queued/running; no playable Mac package is confirmed yet.
+- [x] Added the iOS build workflow for the pinned OpenJK engine; the pinned iOS engine configuration compiled successfully in CI and an unsigned package was uploaded. Signing, installation and runtime play have not been verified.
+- [x] Added a native Apple Silicon macOS build workflow that compiles the same pinned OpenJK single-player engine and packages the app bundle. The first macOS build is queued with no runner assigned; no Mac package is confirmed yet.
 - [x] Added Linux source validation and mission-manifest checks.
 - [x] Added the first original mission manifest and host-side validation.
 - [x] Expanded the mission into three connected industrial sectors using original Jedi Academy .map geometry and entity conventions.
@@ -26,8 +26,8 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 
 ## Not yet achieved
 
-- [ ] A successful compile of the pinned iOS engine.
-- [ ] An installable or signed iPhone build.
+- [x] A successful CI compile of the pinned iOS engine configuration (unsigned package only).
+- [ ] An installable or signed iPhone build; the uploaded iOS package is unsigned and has not been installed or runtime-tested.
 - [x] Reproducible Q3Map2 toolchain and successful BSP compile in CI.
 - [ ] Connecting the mission manifest to the original game objective/save systems and loading it in-game.
 - [ ] Testing all NPC archetypes and target chains in the running game.
@@ -37,7 +37,7 @@ The project uses the existing OpenJK iOS port from Nodman/OpenJK-iOS, pinned at 
 
 ## First playable milestone
 
-The first playable milestone is a real iPhone build that launches a compact original test level, supports third-person movement and camera control, lightsaber combat, one Force ability, one enemy, touch and controller input, mission completion, and restart/save behaviour.
+The first playable milestone is a real iPhone or Mac build that launches a compact original test level, supports third-person movement and camera control, lightsaber combat, one Force ability, one enemy, touch/controller input where supported, mission completion, and restart/save behaviour.
 
 ## Development rules
 
