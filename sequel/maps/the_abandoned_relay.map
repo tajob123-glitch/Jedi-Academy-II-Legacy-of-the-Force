@@ -438,6 +438,7 @@
  ( 1360 600 32 ) ( 1360 936 32 ) ( 1536 936 32 ) textures/common/trigger 0 0 0 1 1 0 0 0
  ( 1360 600 192 ) ( 1536 600 192 ) ( 1536 936 192 ) textures/common/trigger 0 0 0 1 1 0 0 0
 }
+}
 {
 "classname" "trigger_once"
 "targetname" "relay_reach_control_trigger"
