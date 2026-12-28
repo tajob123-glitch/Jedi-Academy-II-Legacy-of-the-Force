@@ -354,7 +354,7 @@
     {
       "trigger": "relay_control_terminal_activated",
       "type": "objective_update",
-      "objective": "defeat_commander"
+      "objective": "stop_transmission"
     }
   ],
   "exit": {
