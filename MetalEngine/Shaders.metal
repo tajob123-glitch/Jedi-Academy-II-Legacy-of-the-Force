@@ -67,6 +67,27 @@ vertex VertexOut skinned_vertex_main(const device SkinnedVertexIn *vertices [[bu
     return out;
 }
 
+
+struct ModelVertexIn {
+    float3 position [[attribute(0)]];
+};
+
+struct ModelUniforms {
+    float4x4 viewProjection;
+    float4x4 modelMatrix;
+    float4 color;
+};
+
+vertex VertexOut model_vertex_main(const device ModelVertexIn *vertices [[buffer(0)]],
+                                  constant ModelUniforms &uniforms [[buffer(1)]],
+                                  uint id [[vertex_id]]) {
+    VertexOut out;
+    float4 worldPosition = uniforms.modelMatrix * float4(vertices[id].position, 1.0);
+    out.position = uniforms.viewProjection * worldPosition;
+    out.color = uniforms.color;
+    return out;
+}
+
 fragment float4 fragment_main(VertexOut in [[stage_in]]) {
     return float4(in.color.rgb, in.color.a);
 }

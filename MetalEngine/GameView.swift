@@ -138,7 +138,7 @@ struct GameView: View {
                 try FileManager.default.copyItem(at: source, to: destination)
                 imported += 1
             }
-            characterImportStatus = "IMPORTED \(imported) CHARACTER FILE(S) — RESTART TO LOAD"
+            characterImportStatus = "IMPORTED \(imported) CHARACTER FILE(S) — AUTO-LOADING"
         } catch {
             characterImportStatus = "IMPORT FAILED: \(error.localizedDescription)"
         }
